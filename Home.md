@@ -9,6 +9,9 @@ testing and profiling.
 > and in your build files, instead of in **Project Structure**. Projects set up with 1.x need a one-way migration,
 > so back them up first. See [Migrating from 1.x](Migrating-from-1.x).
 
+> [!IMPORTANT]
+> This wiki documents version 2.0 and newer. There is no documentation for version 1.x.
+
 ## Where to start
 
 1. [Installation](Installation): install the plugin and a Haxe SDK.
@@ -22,28 +25,31 @@ Coming from version 1.x? Start with [Migrating from 1.x](Migrating-from-1.x).
 
 | Area | What you get | Start here |
 |---|---|---|
-| Projects | hxml, Lime, OpenFL and NME build files; targets; defines; haxelib libraries | [The Haxe Tool Window](The-Haxe-Tool-Window) |
+| Projects | hxml, Lime, OpenFL, NME and HXP build files; targets; defines; haxelib libraries | [The Haxe Tool Window](The-Haxe-Tool-Window) |
 | Building and running | build commands, custom actions, run configurations for every target | [Building and Running](Building-and-Running) |
-| Debugging | HashLink, HXCPP, JavaScript in the browser and in Node.js, the interpreter, Flash and AIR | [Debugging Overview](Debugging-Overview) |
-| Testing | utest, munit, buddy and tink_unittest, with gutter markers and live results | [Unit Tests](Unit-Tests) |
-| Profiling | HashLink, HXCPP, Flash and AIR, JavaScript | [Profiling Overview](Profiling-Overview) |
+| Debugging | HashLink, HXCPP, JavaScript in the browser, the interpreter, Flash and AIR | [Debugging Overview](Debugging-Overview) |
+| Testing | utest, munit, buddy and tink_unittest, with gutter markers (except buddy) and results in the test runner | [Unit Tests](Unit-Tests) |
+| Profiling | HashLink, HXCPP, AIR, JavaScript in Chromium-based browsers | [Profiling Overview](Profiling-Overview) |
 | Editing | completion, compiler diagnostics, inspections, refactorings, formatting | [Code Completion](Code-Completion) |
 | Settings | every settings page and option in one place | [Settings Reference](Settings-Reference) |
 
 ## Requirements
 
-- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers need IntelliJ IDEA Ultimate; everything else works in both
-  editions.
+- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers, Flash/AIR debugging and running AIR apps need an IntelliJ IDEA
+  Ultimate subscription; everything else works without one.
 - **A Haxe SDK.** Most features work with any Haxe 4 release. Some need a newer one: the debuggers need Haxe 4.1 or
-  later, and compiler diagnostics need Haxe 4.3 or later. See [Supported Versions](Supported-Versions).
+  later, and compiler diagnostics need Haxe 4.3.5 or later. See [Supported Versions](Supported-Versions).
 
-The plugin is available on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/6873).
+The plugin is available on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/6873) and on the
+[GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases). During the 2.0 beta, the Marketplace
+still offers 1.x: install 2.0 from a GitHub pre-release with **Install Plugin from Disk**. See
+[Installation](Installation).
 
 ## Labels used in this wiki
 
 - **Beta**: works and is supported, but may still change.
 - **Experimental**: may be incomplete; feedback is especially welcome.
-- **IntelliJ IDEA Ultimate**: needs the Ultimate edition.
+- **IntelliJ IDEA Ultimate**: needs an IntelliJ IDEA Ultimate subscription.
 
 ## Getting help
 
