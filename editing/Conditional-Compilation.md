@@ -1,7 +1,7 @@
 Haxe code can use `#if`, `#elseif`, `#else` and `#end` to compile different code for different targets and
-settings. The IDE evaluates these conditions the way the compiler would for your active build file: branches the
-compiler would skip are shown dimmed, but they are still parsed, so you can keep editing them comfortably. This page
-explains which defines the IDE uses, what you see in the editor, and how to switch the define set.
+settings. The IDE evaluates these conditions the way the compiler would for the build each file belongs to: branches
+the compiler would skip are shown dimmed, but they are still parsed, so you can keep editing them comfortably. This page
+explains which defines the IDE uses, what you see in the editor and how to switch the define set.
 
 For the directives themselves, see the Haxe manual on
 [conditional compilation](https://haxe.org/manual/lf-condition-compilation.html).
@@ -26,55 +26,63 @@ class Main {
 
 ## Which defines the IDE uses
 
-The IDE follows one build configuration for the whole project: the **active build file** (see
-[Build Files](Build-Files#the-active-build-file)). Every Haxe file in the project, and in its libraries, is evaluated
-against the defines of that build file. Its defines come from these sources:
+Each Haxe file is evaluated against the defines of one build file: the build it is analyzed under, its
+[resolve context](Resolve-Context). That is the build file whose class paths contain the file, so the `#if` blocks of a
+Node.js program's main class follow the Node.js build even while a browser build is active. A file of a haxelib
+library follows a build that uses the library. Where several build files are equal candidates, the
+[active build file](Build-Files#the-active-build-file) decides unless you pick another for the file. The defines come
+from these sources:
 
 | Source | Defines |
 |---|---|
-| The active build file | Every `-D name` and `-D name=value` of an hxml file. For an hxml file that chains several compilations with `--next`, only the selected section counts. For Lime, OpenFL and HXP project files, the defines the file sets for the selected target, once the plugin has evaluated the file (see [Build Files](Build-Files#how-lime-openfl-nme-and-hxp-files-are-read)). For NME files, the `<haxedef>` and `<define>` entries as written in the file; the NME target does not change them. See [Targets and Sections](Targets-and-Sections). |
+| The build file | Every `-D name` and `-D name=value` of an hxml file, and `debug` for `-debug`. A dashed name such as `-D my-flag` defines `my_flag`, as in the compiler. For an hxml file that chains several compilations with `--next`, only the selected section counts. For Lime, OpenFL and HXP project files, the `-D` defines the build passes to the compiler for the selected target, once the plugin has evaluated the file (see [Build Files](Build-Files#how-lime-openfl-nme-and-hxp-files-are-read)). For NME files, the defines of the evaluated project for the selected target. See [Targets and Sections](Targets-and-Sections). |
 | The build's target | The defines of the Haxe target the build compiles to. See the table below. |
+| The build's libraries | One define per library, such as `mylib=1.2.0`, and the `-D` lines of the library's `extraParams.hxml`, as `haxelib path` reports them for the compiler, also for libraries pulled in by other libraries. They appear once the libraries have been resolved, which happens each time a trusted project opens; see [Libraries and Haxelib](Libraries-and-Haxelib#when-the-list-is-refreshed). |
 | The Haxe version | `haxe_ver` and `haxe`, plus `haxe3`, `haxe4` and `haxe5` up to the major version (for a 4.x version: `haxe3` and `haxe4`). By default the version is the module's language level; see [The Haxe version](#the-haxe-version). |
 | The HashLink version | `hl_ver`, read from the Haxe SDK's standard library, unless the build file sets it itself. |
-| A custom target | `custom_target` and `target.name`, when the module has a **Custom target**. See [Defines and Custom Targets](Defines-and-Custom-Targets). |
-| **Define overrides** | Defines you add, change or remove for the module that contains the active build file, in the **Haxe** tool window. They only affect the IDE and are never added to your builds. See [Defines and Custom Targets](Defines-and-Custom-Targets). |
+| A custom target | `custom_target` and `target.name`, when the build file has a **Custom target** under its **IDE Overrides** and selects no target of its own. See [Defines and Custom Targets](Defines-and-Custom-Targets#custom-targets). |
+| The build file's **IDE Overrides** | Defines you add, change or remove for the build file in the **Haxe** tool window. They only affect the IDE and are never added to your builds. See [Defines and Custom Targets](Defines-and-Custom-Targets#define-overrides). |
 
-A define set without a value counts as `1`, as with the compiler. A project with a single build file uses that file
-automatically. If the project has several build files and none is marked active, none of these defines are set, not
-even `haxe_ver`.
+A define without a value counts as `1`, as with the compiler. A file that no build file compiles uses the active
+build file's defines. If no build file is active either, none of these defines are set for it, not even `haxe_ver`.
 
-The target defines the IDE sets:
+The target defines the IDE sets, the same as the compiler:
 
-| Target | Defines |
-|---|---|
-| JavaScript | `js` |
-| HashLink | `hl` |
-| C++ | `cpp`, `sys` |
-| Cppia | `cppia` |
-| Neko | `neko`, `sys` |
-| Flash | `flash` |
-| PHP | `php`, `sys` |
-| Java / JVM | `java`, `jvm`, `sys` |
-| C# | `cs`, `sys` |
-| Python | `python` |
-| Lua | `lua` |
-| Interpreter (`--interp`) | `eval` |
+| Target | Defines | `sys` | `static` | `utf16` |
+|---|---|---|---|---|
+| JavaScript | `js` | | | yes |
+| HashLink | `hl` | yes | yes | yes |
+| C++ | `cpp` | yes | yes | yes |
+| Cppia | `cppia`, `cpp` | yes | yes | yes |
+| Neko | `neko` | yes | | |
+| Flash | `flash` | | yes | yes |
+| PHP | `php` | yes | | |
+| Java / JVM | `java`, `jvm` | yes | yes | yes |
+| C# | `cs` | yes | yes | yes |
+| Python | `python` | yes | | |
+| Lua | `lua` | yes | | |
+| Interpreter (`--interp`) | `eval`, `interp` | yes | | |
 
-For a Lime, OpenFL or HXP project file, the Haxe target follows the selected target, for example `js` for HTML5 and
-`cpp` for the desktop and mobile targets. An NME file sets no target define.
+Every target also sets `target.name` to its platform name, so `#if (target.name == "js")` works, and the matching
+`target.sys`, `target.static` and `target.utf16`, plus `target.threaded`, `target.unicode` and `target.atomics` where
+the platform has them.
+
+For a Lime, OpenFL, NME or HXP project file, the Haxe target follows the selected target, for example `js` for HTML5
+and `cpp` for the desktop and mobile targets.
 
 The IDE analyzes your code as a normal compilation sees it, so `macro` is not defined and `#if macro` branches show
 as inactive.
 
 > [!TIP]
-> The compiler sets more defines than the IDE knows about; `haxe --help-defines` lists the built-in ones. For an hxml
-> build, for example, `-debug` and `-lib` do not add defines in the IDE. If your code depends on a define the IDE
-> does not set, add it under **Define overrides**.
+> A library's `extraParams.hxml` can also set defines with a `--macro`; for example, `hxnodejs` defines `nodejs` that
+> way. Only the compiler runs such macros, so the IDE does not see those defines. Test for the library's own define
+> instead (`#if hxnodejs`), or add the define under the build file's **IDE Overrides**. `haxe --help-defines` lists the
+> compiler's built-in defines.
 
 ### The Haxe version
 
 `#if (haxe_ver >= 4.1)` and similar checks are evaluated against the **language level** of the module that contains
-the active build file (see [Core Concepts](Core-Concepts#language-levels)), not against the Haxe SDK. To use the SDK's
+the file's build file (see [Core Concepts](Core-Concepts#language-levels)), not against the Haxe SDK. To use the SDK's
 real version instead:
 
 1. Open **Settings | Build, Execution, Deployment | Compiler | Haxe Compiler**.
@@ -128,21 +136,25 @@ inactive branches automatically when a file opens, open **Settings | Editor | Ge
 
 ## Seeing and switching the define set
 
-- **See the defines**: in the **Haxe** tool window, the active build file is shown in bold with **(Active)**. Its
-  **Defines** group lists the defines the file sets, and **IDE environment | Define overrides** lists your overrides.
-  See [The Haxe Tool Window](The-Haxe-Tool-Window).
-- **Switch the build configuration**: right-click another build file and choose **Set as Active Build File**, or pick
-  another target or section under the active build file. See [Build Files](Build-Files#the-active-build-file) and
-  [Targets and Sections](Targets-and-Sections).
+- **See which build a file follows**: the **Context:** widget in the status bar names the build file the current
+  file is analyzed under. Click it to pick another build file for that file. See [Resolve Context](Resolve-Context).
+- **See the defines**: in the **Haxe** tool window, each build file's **Defines** group lists the defines the file
+  sets, and its **IDE Overrides** row lists your overrides. See
+  [The Haxe Tool Window](The-Haxe-Tool-Window#ide-overrides).
+- **Switch the build configuration**: pick another target or section under the build file. For files several build
+  files compile equally, right-click another build file and choose **Set as Active Build File**. See
+  [Build Files](Build-Files#the-active-build-file) and [Targets and Sections](Targets-and-Sections).
 - **Toggle one define from the editor**: put the caret on a name in a condition and use **Show Context Actions**. For a
-  defined name the IDE offers **Undefine flag 'name'**, for an undefined one **Define flag 'name'**. The action edits
-  the **Define overrides** of the module that contains the active build file, so your build is not affected. It is
-  only offered when there is an active build file.
+  defined name the IDE offers **Undefine flag '*name*' for *build file***, for an undefined one
+  **Define flag '*name*' for *build file***, for example **Define flag 'debug_overlay' for build.hxml**. The action
+  edits the **IDE Overrides** of the build file the file is analyzed under, so your build is not affected. It is only
+  offered when the file has a build file, and not for `haxe_ver`, `haxe`, `haxe3`, `haxe4` and `haxe5`.
 - **Complete a define name**: inside a condition, basic completion offers the currently defined names with their
   values. See [Code Completion](Code-Completion).
 
-When the define set changes, the IDE re-reads the files that contain conditional compilation in the background, and
-open editors update their highlighting.
+When a build file's defines change, for example when you save it or pick another target, the IDE re-reads the files
+analyzed under it that contain conditional compilation, in the background, and open editors update their
+highlighting. Picking another build file for one file in the status bar re-reads just that file.
 
 ## Checks on conditions
 
@@ -154,13 +166,20 @@ condition. Typical problems:
 | An invalid version string | `#if (version("banana") > version("1.0.0"))` | **Invalid version string "banana". Should follow SemVer.** |
 | A version compared with a shortened number | `#if (hl_ver >= version("1.12.0"))` while `hl_ver` is `1.13` | **Invalid version "1.13": a version comparison needs all three major.minor.patch parts - did you mean "1.13.0"?** |
 | A function other than `version()` | `#if (foo("x"))` | **Invalid condition expression** |
+| An operator other than `!`, `&&`, `\|\|`, `==`, `!=`, `>`, `>=`, `<` and `<=` inside parentheses | `#if (my-flag)`, `#if (b - a)` | **Unsupported operation: '-' is not allowed in a condition** |
+| A leading `-`, `+` or `~` | `#if (-x)` | **Invalid condition expression** |
+
+Without parentheses, a condition is a single name: `#if my-flag` tests `my`. That is why a define written as
+`-D my-flag` must be tested as `my_flag`. The build file editor warns about such a dashed name and offers
+**Replace with 'my_flag'**; in a Lime project file the fix also renames the define where `if`, `unless` and `${...}`
+use it. See [Diagnostics and Inspections](Diagnostics-and-Inspections#build-files).
 
 Conditions the compiler never evaluates are not checked: a condition inside an inactive branch, or an `#elseif` after
 a branch that was taken. Comparing an undefined name, as in `#if (my_level > 3)`, is not an error: the comparison is
 false, and only `!=` is true.
 
 The **Conditional Compilation (Preprocessing)** inspection checks the structure of `#if` blocks: a missing `#if` or
-`#end`, an `#elseif` after `#else`, a second `#else`, and a duplicate `#end`. See
+`#end`, an `#elseif` after `#else`, a second `#else` and a duplicate `#end`. See
 [Diagnostics and Inspections](Diagnostics-and-Inspections).
 
 ## #error

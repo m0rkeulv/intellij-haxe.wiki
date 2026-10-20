@@ -17,7 +17,7 @@ running is not supported.
 
 - **Haxe 4.1 or later.**
 - **The hxcpp library and a C++ compiler.** Install hxcpp with `haxelib install hxcpp`. On Windows use Visual Studio,
-  on macOS Xcode, and on Linux your distribution's compiler packages. The Haxe manual's page
+  on macOS Xcode and on Linux your distribution's compiler packages. The Haxe manual's page
   [Getting started with Haxe/C++](https://haxe.org/manual/target-cpp-getting-started.html) has the details.
 - **The debug library** of the configuration you use. The IntelliJ one is published on
   [lib.haxe.org](https://lib.haxe.org/p/intellij-hxcpp-debug-server/):
@@ -36,9 +36,10 @@ running is not supported.
 
 Compile with `-debug` and the `intellij-hxcpp-debug-server` library. The library sets up everything else it needs.
 
-When you debug through a configuration with a **Run Haxe action** step, the plugin adds these arguments for you:
+When you debug an **HXCPP Application (IntelliJ)** configuration with a **Run Haxe action** step, the plugin adds
+these arguments for you:
 `-debug -lib intellij-hxcpp-debug-server` for hxml files, `-debug --haxelib=intellij-hxcpp-debug-server` for the
-Lime and OpenFL desktop targets, and `-debug --library intellij-hxcpp-debug-server` for the NME desktop targets. See
+Lime and OpenFL desktop targets and `-debug --library intellij-hxcpp-debug-server` for the NME desktop targets. See
 [Debug builds are made for you](Debugging-Overview#debug-builds-are-made-for-you).
 
 You can also keep the flags in the build file. A program built with the library runs normally when you start it
@@ -57,12 +58,15 @@ and `bin/Main-debug` on macOS and Linux.
 
 ### Create the run configuration
 
-For Lime, OpenFL and NME projects, select a desktop target (`windows`, `mac`, `linux` or `cpp`), then right-click
-the build file's **Build & run** entry in the **Haxe** tool window and choose **Debug**. This creates an
-**HXCPP Application (IntelliJ)** configuration and fills in the executable when the plugin can work out its path.
-If it cannot, set **Compiled executable:** yourself.
+Right-click the build file's **Build & run** entry in the **Haxe** tool window and choose **Debug**. For Lime,
+OpenFL and NME projects, select a desktop target (`windows`, `mac`, `linux` or `cpp`) first. This creates an
+**HXCPP Application (IntelliJ)** configuration and fills in the executable when the plugin can work out its path. For
+an hxml build, the executable is `${executable}`, which the plugin works out at each launch, so the `-debug` suffix of
+a debug build is taken care of. If the plugin cannot work out the path, set **Compiled executable:** yourself.
 
-For a plain hxml build, create the configuration yourself:
+An hxml build gets the **Build & run** entry only when it links an executable for this machine: not with `static_link`
+or `dll_link`, and not for another platform. Otherwise, or to set things up by hand, create the configuration
+yourself:
 
 1. Open **Run | Edit Configurations…**, click **+**, open the **Haxe** group and choose
    **HXCPP Application (IntelliJ)**.
@@ -74,7 +78,7 @@ For a plain hxml build, create the configuration yourself:
 | Field | What it does |
 |---|---|
 | **Module:** | The module the program belongs to. |
-| **Compiled executable:** | The program to run. A relative path is resolved against the project folder. |
+| **Compiled executable:** | The program to run. A relative path is resolved against the module's folder. |
 | **Working directory:** | Leave empty to use the executable's directory. |
 | **Program arguments:** | Arguments passed to the program. |
 
@@ -90,14 +94,14 @@ There is no port to set: the IDE picks a free port for every session, so you can
   structures and enums can be expanded.
 - **Set Value** works in any frame and takes `Bool`, `Int`, `Float` and `String` values.
 - **Evaluate Expression**, watches, hover and breakpoint conditions run inside your program. They can call methods,
-  use static fields through their package path (`my.pack.Util.compute(x)`), create objects with `new`, and assign
+  use static fields through their package path (`my.pack.Util.compute(x)`), create objects with `new` and assign
   values. Changes stay after you resume.
-- **Exception breakpoints**: uncaught exceptions, critical errors such as null access, and caught exceptions. See
+- **Exception breakpoints**: caught exceptions, uncaught exceptions and critical errors such as null access. See
   the limits below.
 - **Render Objects with toString()** labels objects with their own `toString()`. See
   [Show objects with toString()](Debugging-Overview#show-objects-with-tostring).
 
-Variables reads fields directly and never runs property getters: a property with a stored value (`@:isVar`) shows
+**Variables** reads fields directly and never runs property getters: a property with a stored value (`@:isVar`) shows
 that value, not what its getter would return. Use **Evaluate Expression** to call a getter.
 
 ### Limitations
@@ -110,7 +114,7 @@ that value, not what its getter would return. Use **Evaluate Expression** to cal
   separately.
 - **Call chains on one line**: on `a.first().second();`, stepping out of `first` does not return to that line; it
   stops on the next line. Use **Smart Step Into** to pick calls on such a line.
-- **Smart Step Into** does not offer local functions, closures, `inline` methods and externs. A method that a
+- **Smart Step Into** does not offer local functions, closures, `inline` methods or externs. A method that a
   subclass overrides, called through the base type, is stepped over.
 - **Exception breakpoints**:
   - Caught-exception and single-class breakpoints see only `haxe.Exception` and its subclasses. A value thrown
@@ -129,16 +133,14 @@ Your build needs `-debug -lib hxcpp-debug-server`.
 |---|---|
 | **Module:**, **Compiled executable:**, **Program arguments:** | As for the IntelliJ configuration. |
 | **Working directory (empty = executable directory):** | The folder the program runs in. |
-| **Debug host (must match -D HXCPP_DEBUG_HOST):** | Where the program connects to. Default: `127.0.0.1`. |
+| **Debug host (must match -D HXCPP_DEBUG_HOST):** | The host the program connects to. Default: `127.0.0.1`. |
 | **Debug port (must match -D HXCPP_DEBUG_PORT):** | The port the program connects to. Default: `6972`. |
 
 The program connects to the address it was compiled with, so the host and port must match the `HXCPP_DEBUG_HOST`
 and `HXCPP_DEBUG_PORT` defines of your build. Keep the defaults unless your build sets these defines.
 
-> [!IMPORTANT]
-> The automatic debug arguments of a **Run Haxe action** step add the IntelliJ library, not `hxcpp-debug-server`. If
-> this configuration builds through such a step, turn off **Add debug arguments when launched with Debug** and keep
-> the debug flags in your build file.
+When this configuration builds through a **Run Haxe action** step, a **Debug** launch adds `-debug` and
+`-lib hxcpp-debug-server` to the build for you.
 
 A program built with `hxcpp-debug-server` waits for a debugger when you run it normally, and may keep running after
 `main()` ends. Use a build without the library for plain runs. A copy of the program that is still running blocks
@@ -172,6 +174,7 @@ For new setups, use the IntelliJ configuration.
 | **Debugger port:** | The port the IDE listens on. Default: `6972`. |
 | **Remote debugging (listen only - the debugged process is started externally)** | The IDE only listens; you start the program yourself. |
 
+A **Run Haxe action** step adds only `-debug` for this configuration; the `debugger` library stays in your build file.
 On **Debug**, the IDE appends `-start_debugger -debugger_host=localhost:<port>` to the program's arguments. When you
 launch through Lime or OpenFL, end the arguments with `-args` so that these flags reach the program. In remote mode,
 start the program with the same two flags; a notification shows the port the IDE listens on.

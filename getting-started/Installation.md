@@ -4,11 +4,12 @@ targets need.
 
 ## Before you start
 
-- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers need an IntelliJ IDEA Ultimate subscription. So do Flash/AIR
-  debugging and anything else that needs a Flex/AIR SDK: they rely on JetBrains' Flash/Flex plugin, which works only
-  with IntelliJ IDEA Ultimate. Everything else works without a subscription.
-- **Haxe 4.** Most features work with any Haxe 4 release. The debuggers need Haxe 4.1 or later, and compiler
-  diagnostics need Haxe 4.3.5 or later. See [Supported Versions](Supported-Versions).
+- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers and the project diagram need an IntelliJ IDEA Ultimate
+  subscription. So does Flash/AIR debugging: it relies on JetBrains' Flash/Flex plugin, which works only with IntelliJ
+  IDEA Ultimate. Everything else works without a subscription.
+- **Haxe 4 or later, or Haxe 3.4.7.** Most features work with any Haxe 4 release; Haxe 3.4.7 gets fewer of them.
+  The debuggers need Haxe 4.1 or later, and compiler diagnostics need Haxe 4.3.5 or later, or Haxe 3.4.7. See
+  [Supported Versions](Supported-Versions).
 
 ## Install the plugin
 
@@ -70,7 +71,7 @@ Run the installer, or unpack the binaries archive to a folder of your choice. Th
 Haxe is found:
 
 ```powershell
-haxe --version
+haxe -version
 where.exe haxe
 ```
 
@@ -82,7 +83,7 @@ unpacked the binaries archive and `haxe` is not found, add the folder that conta
 Run the `.pkg` installer, or unpack the binaries archive to a folder of your choice. Then open a new terminal:
 
 ```bash
-haxe --version
+haxe -version
 which haxe
 ```
 
@@ -109,7 +110,7 @@ case listed there, the package is called `haxe` and installs Neko as a dependenc
 Check the installation in a terminal:
 
 ```bash
-haxe --version
+haxe -version
 which haxe
 ```
 
@@ -151,7 +152,7 @@ if you installed Haxe from one, or if `haxelib` does not start, install Neko fro
 ### Project-local repositories
 
 A project can keep its own libraries in a `.haxelib` folder in the project root, created with `haxelib newrepo`.
-haxelib commands run in the project folder then use this local repository instead of the global one. The
+haxelib commands that run in the project folder then use this local repository instead of the global one. The
 **Haxe Template** entry of the new-project wizard can create this folder for you (**Haxelib repository:**
 **Local (.haxelib)**). See [Libraries and Haxelib](Libraries-and-Haxelib).
 
@@ -169,21 +170,24 @@ When you select a folder, the plugin:
 
 - runs the compiler to check it and to read its version. The SDK is named after the version, for example
   **Haxe 4.3.7**.
-- adds the standard library: the folder named by the `HAXE_STD_PATH` environment variable when it is set, otherwise
-  the `std` folder inside the folder you selected. If that folder does not exist, it tries `/usr/share/haxe/std` on
-  Linux and `/usr/local/lib/haxe/std` on macOS. So for the Ubuntu package you can select `/usr/bin`.
-- picks up `haxelib` from the same place as the compiler, and Neko from your `PATH`. On macOS and Linux, a folder
-  named by the `NEKOPATH` or `NEKO_INSTPATH` environment variable is checked first.
+- adds the standard library from the folders the compiler itself searches. When the `HAXE_STD_PATH` environment
+  variable is set, these are the folders it lists (separated like `PATH`) that exist, and nothing else. Otherwise it
+  is the `std` folder next to the compiler. On Linux and macOS, `lib/haxe/std` and `share/haxe/std` in the parent of
+  the compiler's folder come first, so for the Ubuntu package you can select `/usr/bin`.
+- picks up `haxelib` from the same place as the compiler. Neko comes from the folder the `NEKO_INSTPATH`
+  environment variable names, then from the folders `NEKOPATH` lists, then from your `PATH`.
 
 The plugin suggests a folder by itself when the `HAXEPATH` or `HAXE_STD_PATH` environment variable is set, or when
-`haxe` is on your `PATH`.
+`haxe` is on your `PATH`. When `HAXE_STD_PATH` lists several folders, the suggestion comes from the first.
 
 > [!TIP]
 > If the editor shows **Haxe SDK has no valid root. Set up or change SDK.**, the module's SDK contains no Haxe
 > standard library. First check that the module uses a Haxe SDK (see
 > [Choose the SDK a project uses](#choose-the-sdk-a-project-uses)). If it does, remove the SDK and add it again,
-> selecting the folder that contains `std`. If your installation keeps the standard library elsewhere, set the
-> `HAXE_STD_PATH` environment variable to that folder, restart the IDE, and then add the SDK.
+> selecting the folder that contains the compiler. If your installation keeps the standard library elsewhere, set the
+> `HAXE_STD_PATH` environment variable to that folder, restart the IDE, and then add the SDK. With `HAXE_STD_PATH`
+> set, the banner names the variable instead: **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains
+> the standard library**. Correct or unset the variable, restart the IDE, and add the SDK again.
 
 ### Add the SDK
 
@@ -196,7 +200,8 @@ Use any of these:
   **Setup SDK** and pick an SDK, or add a new one from disk. The choice applies to that file's module.
 - **The new-project wizard:** both Haxe entries of the **New Project** dialog have a **Haxe SDK:** field. If no
   Haxe SDK is registered when you create a project and the plugin can suggest a folder (see above), it registers one
-  named **Haxe toolkit**. See [Your First Project](Your-First-Project).
+  named **Haxe toolkit**. The SDK you choose, or the one the plugin registers, becomes the project default under
+  **Build Tools | Haxe**. See [Your First Project](Your-First-Project).
 
 ### Choose the SDK a project uses
 
@@ -205,14 +210,14 @@ Registering an SDK makes it available. You then choose which SDK a project and i
 | Scope | Where |
 |---|---|
 | Project default | **Settings \| Build, Execution, Deployment \| Build Tools \| Haxe**, field **Haxe SDK:** |
-| One module | **Haxe** tool window: the module's **IDE environment** node, row **SDK**. Click it and choose an SDK, or **Project default** to follow the project setting. **Configure Environment…** on the same node offers the same choice. |
+| One module | **Haxe** tool window: the module's **IDE environment** node, row **SDK**. Click its value and choose an SDK, or **Project default** to follow the project setting. |
 
 These lists only show SDKs that are already registered. Choose the SDK in these places rather than in
 **Project Structure | Modules**: the plugin's builds follow these settings, and the plugin applies them to the
 modules again each time the project opens.
 
-When you pick an SDK in the banner, the tool window, the **Configure Environment** dialog or **Build Tools | Haxe**,
-the plugin resolves the project's libraries again, because their locations come from that SDK's haxelib.
+When you pick an SDK in the banner, the tool window or **Build Tools | Haxe**, the plugin resolves the project's
+libraries again, because their locations come from that SDK's haxelib.
 
 See [Core Concepts](Core-Concepts) for how project defaults and module settings fit together.
 
@@ -226,14 +231,15 @@ one or none.
   **NodeJS executable:**, **Flash player executable:** and **Flex/AIR SDK:**. These apply to every project that
   uses the SDK. An empty haxelib, Neko, HashLink or NodeJS field shows in gray what the plugin detects on its own.
 - **For one project:** **Settings | Build, Execution, Deployment | Build Tools | Haxe** has **Haxelib executable:**
-  and a **Runtime Overrides** group with the same runtime fields. Leave a field empty to use the SDK's value.
+  and a **Runtime Overrides** section with the same runtime fields. Leave a field empty to use the SDK's value.
 
-For Neko and Node.js the plugin uses the project override first, then the SDK's setting, then your `PATH`. A Flash
-player is never looked up on the `PATH`; set it on the SDK or in the project.
+For Neko, HashLink and Node.js the plugin uses the project override first, then the SDK's setting, then your `PATH`.
+HashLink also checks a few environment variables before the `PATH`; see
+[Debugging HashLink](Debugging-HashLink#requirements). A Flash player is never looked up on the
+`PATH`; set it on the SDK or in the project.
 
-> [!NOTE]
-> The **HashLink executable:** field under **Runtime Overrides** is currently not used. Set HashLink on the SDK, or
-> see [Debugging HashLink](Debugging-HashLink) for the other ways the plugin finds it.
+A path field warns below itself when its path does not exist or the folder lacks the executable, for example
+**Not found: ...**. The warning does not stop you from applying the setting.
 
 See [Settings Reference](Settings-Reference) for every field.
 
@@ -245,10 +251,10 @@ need that target's runtime or toolchain:
 | Target | What you need | Get it from | Details |
 |---|---|---|---|
 | HashLink | The HashLink runtime (`hl`). Set its path on the Haxe SDK (**HashLink executable:**) or put `hl` on your `PATH`. | [hashlink.haxe.org](https://hashlink.haxe.org/) | [Debugging HashLink](Debugging-HashLink) |
-| C++ (hxcpp) | The `hxcpp` haxelib and a C++ compiler: Visual Studio on Windows, Xcode on macOS, your distribution's compiler packages on Linux | [Getting started with Haxe/C++](https://haxe.org/manual/target-cpp-getting-started.html) | [Debugging HXCPP](Debugging-HXCPP) |
-| JavaScript | To debug in a browser: Firefox or a Chromium-family browser, and Node.js, which runs the debug adapter. Node.js also runs JavaScript unit tests. | [nodejs.org](https://nodejs.org/) | [Debugging JavaScript](Debugging-JavaScript) |
+| C++ (hxcpp) | The `hxcpp` haxelib and a C++ compiler: Visual Studio on Windows, Xcode on macOS and your distribution's compiler packages on Linux | [Getting started with Haxe/C++](https://haxe.org/manual/target-cpp-getting-started.html) | [Debugging HXCPP](Debugging-HXCPP) |
+| JavaScript | To debug in a browser: Firefox or a Chromium-family browser, and Node.js, which runs the debug adapter. Node.js also runs Node.js programs and JavaScript unit tests. | [nodejs.org](https://nodejs.org/) | [Debugging JavaScript](Debugging-JavaScript) |
 | Neko | The Neko runtime | [nekovm.org](https://nekovm.org/download/) | [Run Configurations](Run-Configurations) |
-| Flash and AIR | The AIR SDK, registered as a Flex/AIR SDK in **Project Structure \| SDKs** (needs the Flash/Flex plugin, which is available for IntelliJ IDEA Ultimate only); a standalone Flash Player for plain `.swf` files | [Adobe AIR SDK from HARMAN](https://airsdk.harman.com/) | [Debugging Flash and AIR](Debugging-Flash-and-AIR) |
+| Flash and AIR | The AIR SDK. Debugging needs it registered as a Flex/AIR SDK in **Project Structure \| SDKs**, which needs the Flash/Flex plugin (IntelliJ IDEA Ultimate only). To run AIR applications and Flash tests, the plugin also finds it through the `AIR_SDK` environment variable. A standalone Flash Player for plain `.swf` files. | [Adobe AIR SDK from HARMAN](https://airsdk.harman.com/) | [Debugging Flash and AIR](Debugging-Flash-and-AIR) |
 | Interpreter | Nothing beyond Haxe | | [Debugging with the Interpreter](Debugging-with-the-Interpreter) |
 
 ## Next steps

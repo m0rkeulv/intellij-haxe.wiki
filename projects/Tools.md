@@ -1,7 +1,7 @@
 Tools are commands that work on a module's sources rather than build them, such as a code formatter or a linter. The
 plugin detects the [formatter](https://lib.haxe.org/p/formatter/) and [checkstyle](https://lib.haxe.org/p/checkstyle/)
 haxelibs from their configuration files, and you can add tools of your own. This page shows where tools appear, how
-to add and run them, and how to run the formatter and checkstyle on a single file from the editor.
+to add and run them and how to run the formatter and checkstyle on a single file from the editor.
 
 ## The Tools group
 
@@ -50,17 +50,18 @@ The plugin's own code formatter also reads `hxformat.json`. See [Formatting and 
 
 3. Click **OK**.
 
-The command and the work directory can use two variables:
+The command and the work directory can use these variables:
 
 | Variable | Expands to |
 |---|---|
+| `${haxe}`, `${haxelib}` | The `haxe` and `haxelib` executables of the module's Haxe SDK. Only in the command. |
 | `${moduleRoot}` | The module's root folder. |
 | `${projectRoot}` | The project's root folder. |
 
 For example, a tool that runs a Haxe script with the interpreter:
 
 ```bash
-haxe -cp scripts --run Cleanup
+${haxe} -cp scripts --run Cleanup
 ```
 
 To change or delete a tool you added, right-click it and choose **Edit Tool…** or **Remove Tool**. Detected tools
@@ -69,7 +70,8 @@ cannot be edited or removed; they disappear when their configuration file is gon
 > [!NOTE]
 > The command runs directly, not through a shell, so shell syntax such as `|`, `>` or `&&` does not work. To use it,
 > call the shell yourself, for example `sh -c "..."` or `cmd /c ...`. A program name without a path, such as `haxe`,
-> is looked up on the `PATH`, not in the Haxe SDK. On Windows, `.bat` and `.cmd` programs on the `PATH` are found too.
+> is looked up on the `PATH`; use `${haxe}` or `${haxelib}` for the SDK's own. On Windows, `.bat` and `.cmd`
+> programs on the `PATH` are found too.
 
 Tool commands run in a pseudo-terminal, so when a tool asks a question, you can type the answer in the console.
 
@@ -82,8 +84,9 @@ Both are command lines of your own and use the same kind of dialog. They differ 
 | Belong to | A module | A build file |
 | Shown in | The module's **Tools** group | The build file's **Actions** group |
 | An empty **Work directory:** means | The module's root folder | The build file's working directory |
-| Variables | `${moduleRoot}`, `${projectRoot}` | Also `${target}` and `${serverPort}` |
+| Variables | `${haxe}`, `${haxelib}`, `${moduleRoot}`, `${projectRoot}` | Also `${target}` and `${serverPort}` |
 | Can be the module's build command | No | Yes |
+| Can run other actions first | No | Yes, with **Run before**; an action without a command only runs those |
 | Run through a run configuration | No, they run in a console | Yes, a **Haxe Action** configuration |
 
 Use a custom action for anything that builds or runs your program, and a tool for everything else.

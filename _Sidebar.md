@@ -10,6 +10,7 @@
 - [The Haxe Tool Window](The-Haxe-Tool-Window)
 - [Build Files](Build-Files)
 - [Targets and Sections](Targets-and-Sections)
+- [Resolve Context](Resolve-Context)
 - [Libraries and Haxelib](Libraries-and-Haxelib)
 - [Defines and Custom Targets](Defines-and-Custom-Targets)
 - [Building and Running](Building-and-Running)

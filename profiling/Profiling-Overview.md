@@ -1,5 +1,5 @@
-The plugin can profile Haxe programs on four targets: HashLink, C++ (hxcpp), AIR and JavaScript in a Chromium-based
-browser. A profiling run builds your program with the extra settings the profiler needs, starts it, and shows the
+The plugin can profile Haxe programs on four targets: HashLink, C++ (hxcpp), AIR and JavaScript in a Chromium-family
+browser. A profiling run builds your program with the extra settings the profiler needs, starts it and shows the
 results in the IDE's **Profiler** tool window. This page explains what the profilers have in common; each target has
 its own page for setup and details.
 
@@ -15,9 +15,9 @@ its own page for setup and details.
 | **hxcpp Profiler** | C++ | **HXCPP Application (IntelliJ)** | Samples the main thread every millisecond with the sampler built into hxcpp. | [HXCPP](Profiling-HXCPP) |
 | **hxcpp Tracy** | C++ | **HXCPP Application (IntelliJ)** | Measures every Haxe function call exactly, with the Tracy client built into hxcpp. | [HXCPP](Profiling-HXCPP) |
 | **Flash Profiler** | AIR | **Haxe AIR Application** | Records the telemetry the AIR runtime sends: call stack samples, frames, memory and GC. | [Flash and AIR](Profiling-Flash-and-AIR) |
-| **JavaScript Profiler** | JavaScript in a browser | **Haxe Web Browser** | Drives the V8 sampling profiler of a Chromium-based browser. | [JavaScript](Profiling-JavaScript) |
+| **JavaScript Profiler** | JavaScript in a browser | **Haxe Web Browser** | Drives the V8 sampling profiler of a Chromium-family browser. | [JavaScript](Profiling-JavaScript) |
 
-Each profiler page lists the versions it needs; see also [Supported Versions](Supported-Versions).
+Each profiler page lists the versions it needs, if any; see also [Supported Versions](Supported-Versions).
 
 Two ways of measuring appear in this table:
 
@@ -37,8 +37,11 @@ The quickest way is the **Haxe** tool window:
 3. The plugin creates the matching run configuration (or reuses it), builds the program with the profiler's additions
    and starts it. The **Profiler** tool window opens a tab for the run.
 
-The **Profile** entry appears only when the build's target can be profiled. The **Build & run** row itself is
-described in [Building and Running](Building-and-Running).
+The profiling entry appears only when the build's target can be profiled, and it is disabled while the IDE is indexing.
+When the run configuration lacks something the profiler needs, the entry opens the configuration editor first, with a
+title that says what is missing, for example **Profiling Needs a Chromium Browser** or
+**Profiling Needs the Compiled Executable**. Fill in the field and click the editor's start button, which names the
+profiler. The **Build & run** row itself is described in [Building and Running](Building-and-Running).
 
 You can also start a profiling run from the run widget on the main toolbar: select the run configuration, open the
 widget's menu and choose the entry that names the profiler, for example **HashLink Profiler**. The entry is unavailable
@@ -99,7 +102,7 @@ Next to the standard views, the **Haxe Profiler** tab shows the run on a time ax
 
 - A thread selector: the chart shows one thread at a time.
 - An overview strip of the whole run. With frames it shows one bar per frame, so a taller bar is a slower frame. Drag
-  inside the highlighted window to move it, drag its edge to zoom, or click outside it to jump.
+  inside the highlighted window to move it, drag its edge to zoom or click outside it to jump.
 - Lanes with data on the same time axis (see below), then the **Call chart**: one row per call depth, outermost call
   on top.
 
@@ -120,6 +123,11 @@ Working with the chart:
 | Rearrange lanes | Drag a lane by the handle on its left edge, or drag the line between lanes to resize them. |
 | Show or hide lanes | Use **Configure View** in the toolbar or in the chart's context menu. **Default** in that dialog shows the lanes that have data. |
 | Undo your layout changes | Right-click the chart and choose **Reset to Default Layout**. |
+
+A profiler often names a source file relative to the folder the program was built in. The plugin looks for it next to
+the capture file first, so code generated per build, such as Lime's `ApplicationMain`, opens in the build that made
+the capture, with that build's defines. For a capture moved out of its build folder, the plugin picks the matching
+file nearest to it in the project.
 
 The lanes are:
 
@@ -148,9 +156,9 @@ right-click the gutter and choose **Hide Performance Hints** or **Show Performan
 | | HashLink | hxcpp Profiler | hxcpp Tracy | Flash (AIR) | JavaScript |
 |---|---|---|---|---|---|
 | Measuring | sampling | sampling, 1 ms | every call | sampling, about 1 ms | sampling, adjustable |
-| Threads | all | main thread | all | main | the page's main thread |
+| Threads | all | main thread | all | main thread | the page's main thread |
 | Call counts | - | - | yes | - | - |
-| Frames | with Heaps or your own markers | collection windows | with your own markers | display frames | the browser's drawn frames |
+| Frames | with Heaps or your own markers | - | with your own markers | display frames | the browser's drawn frames |
 | GC | major collections | GC time per window | collections (needs memory capture) | GC time per frame | GC time |
 | Memory | - | heap used and reserved | live heap per pool (needs memory capture) | heap used and reserved | JavaScript heap |
 | CPU load | estimated | estimated | measured, plus process and system CPU | estimated | estimated |
@@ -196,7 +204,9 @@ The **Profiler** tool window also opens V8 `.cpuprofile` files, for example a pr
 
 - The profilers are experimental and work only with the run configurations listed above.
 - Profiling always starts with the program; it cannot attach to a running process.
-- For C++, the **Build & run** row exists only for Lime, OpenFL and NME builds. For a plain hxml C++ build, create an
-  **HXCPP Application (IntelliJ)** configuration yourself; see [Profiling HXCPP](Profiling-HXCPP).
+- The run icon in the gutter of a build's main class offers **Run** and **Debug** only; start profiling from the
+  **Build & run** row or the run widget.
+- For C++, an hxml build gets a **Build & run** row only when it links an executable for this machine. For other hxml
+  C++ builds, create an **HXCPP Application (IntelliJ)** configuration yourself; see [Profiling HXCPP](Profiling-HXCPP).
 - AIR applications can be profiled; SWF files run in the standalone Flash Player cannot.
-- JavaScript profiling works in Chromium-based browsers only, not in Firefox and not for Node.js programs.
+- JavaScript profiling works in Chromium-family browsers only, not in Firefox and not for Node.js programs.

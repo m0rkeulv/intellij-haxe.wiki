@@ -34,9 +34,10 @@ both. For what all profilers share, see [Profiling Overview](Profiling-Overview)
   for using a library version from git. You do not need the Tracy profiler application: the plugin receives the data
   itself.
 
-### Plain hxml C++ builds
+### hxml C++ builds without Build & run
 
-The **Haxe** tool window has no **Build & run** row for a plain hxml C++ build. To profile one:
+An hxml C++ build gets a **Build & run** row only when it links an executable for this machine; see
+[Building and Running](Building-and-Running#build--run). To profile another hxml C++ build:
 
 1. Create an **HXCPP Application (IntelliJ)** run configuration and set **Compiled executable:** to the program your
    hxml produces.
@@ -48,7 +49,7 @@ The **Haxe** tool window has no **Build & run** row for a plain hxml C++ build. 
 
 1. In the **Haxe** tool window, expand the build file's **Actions** group.
 2. Right-click **Build & run** and choose **Profile**, then pick **hxcpp Profiler** or **hxcpp Tracy**.
-3. The plugin rebuilds the program with the profiler's defines, starts it, and opens a tab in the **Profiler** tool
+3. The plugin rebuilds the program with the profiler's defines, starts it and opens a tab in the **Profiler** tool
    window. The tab fills in while the program runs.
 4. End the program, or stop it from the IDE. Both profilers keep what reached the IDE before the program stopped.
 
@@ -80,11 +81,10 @@ times per function, and navigation finds the function by its name.
 | Lane | Data | Empty when |
 |---|---|---|
 | **Call chart** | Sampled call stacks of the main thread. | - |
-| **Frames** | One span per collection window (about 16 ms each). These are not your program's display frames. | All data arrived at once, because the program did its work inside `main`. |
-| **GC** | The time each window spent in garbage collection. The span's position is only accurate to the window. | No collection happened. |
+| **GC** | The time spent in garbage collection during each collection window: the stretch between two sends, about 16 ms. The span's position is only accurate to the window. | No collection happened. |
 | **Memory** | **Heap used** and **Heap reserved**, read once per window. | - |
 | **CPU load** | **Thread activity**: how busy the main thread was over time, estimated from the samples. | - |
-| **Events**, **GPU memory**, **GPU load** | Not recorded by this profiler. | Always. |
+| **Frames**, **Events**, **GPU memory**, **GPU load** | Not recorded by this profiler. | Always. |
 
 ## hxcpp Tracy
 
@@ -118,7 +118,7 @@ The entry lives under **Settings | Build, Execution, Deployment | Profilers | Ha
 | Option | Meaning |
 |---|---|
 | **Compression level (0-9):** | How tightly the profile file is packed after the capture ends. 6 (the default) balances size and speed, 0 stores it uncompressed, 9 is slightly smaller but takes much longer. |
-| **Capture memory allocations (adds runtime overhead)** | Adds `HXCPP_TRACY_MEMORY` to the build. On by default. |
+| **Capture memory allocations (adds runtime overhead)** | Adds `HXCPP_TRACY_MEMORY` to the build. On by default. As the note below the option says, turn it off for builds that define `HXCPP_GC_GENERATIONAL` or `HXCPP_GC_MOVING`. |
 | **Collect process CPU (starts the program elevated; Windows and Linux)** | Starts the program with administrator rights, so Tracy can measure the CPU time of the whole process (the **Process CPU** curve). The system asks for permission at launch; declining stops the launch. Off by default, and ignored on macOS. |
 | **Tracy protocol:** | The Tracy version the program's hxcpp contains. **Detect (the client's broadcast, then probing)** finds it automatically; choose a fixed version only if detection fails. Supported: 69 (Tracy 0.11), 74 (Tracy 0.12), 76 (Tracy 0.13) and 82 (Tracy 0.14). |
 
@@ -141,7 +141,7 @@ hints show times per function.
 
 ### Mark frames and send values from code
 
-The Tracy API lives in `cpp.vm.tracy.TracyProfiler`. Guard the calls, so the code still builds without Tracy:
+The Tracy API lives in `cpp.vm.tracy.TracyProfiler`. Guard the calls so the code still builds without Tracy:
 
 ```haxe
 #if HXCPP_TRACY
@@ -182,9 +182,9 @@ The API is part of the Haxe 5 standard library; see its
 | Symptom | Cause and fix |
 |---|---|
 | **No telemetry arrived from the profiled process ...** (hxcpp Profiler) | The program crashed before it connected, or the build lacks the profiling defines. Check that the configuration has a **Run Haxe action** step for a build file in the **Haxe** tool window, and that you use Haxe 4.3 or later. |
-| **No Tracy connection was established ...** | The hxcpp version has no Tracy support, the build lacks `HXCPP_TRACY`, or the program ended before the IDE connected. |
+| **No Tracy connection was established ...** | The hxcpp version has no Tracy support, the build lacks `HXCPP_TRACY` or the program ended before the IDE connected. |
 | **The program's Tracy client refused every protocol version this plugin speaks ...** | Your hxcpp contains a Tracy version the plugin does not support yet. Use an hxcpp version with one of the supported Tracy versions. |
 | **Elevated launch is not available in this IDE ...** | Turn off **Collect process CPU** in the **hxcpp Tracy** settings. |
 | The Tracy build fails with an error that `HXCPP_TRACY_MEMORY` is not supported | Your build defines `HXCPP_GC_MOVING` or `HXCPP_GC_GENERATIONAL`, which hxcpp does not allow together with memory capture. Turn off **Capture memory allocations** in the **hxcpp Tracy** settings. |
-| The profiler entries are disabled for an **HXCPP Application (IntelliJ)** configuration | **Compiled executable:** is empty, or the IDE is still indexing. |
+| The profiler entries are disabled for an **HXCPP Application (IntelliJ)** configuration | **Compiled executable:** is empty, or the IDE is still indexing. **Profile** in the **Haxe** tool window opens the configuration editor instead, titled **Profiling Needs the Compiled Executable**. |
 | The **Memory** and **GC** lanes stay empty with hxcpp Tracy | **Capture memory allocations** is off. |

@@ -12,7 +12,8 @@ plugin adds two entries to it:
 | **Haxe** | In the list of languages on the left | A module with a `src` folder. With **Add sample code** selected, also `src/Main.hx` and a `build.hxml` that runs `Main` in the Haxe interpreter. |
 | **Haxe Template** | Under **Generators** on the left | A project from a template: **Empty**, **HXML**, **Lime**, **OpenFL**, **NME** or **Haxelib**. The templates ask for the settings their build files need. |
 
-Both entries have a **Haxe SDK:** field. Pick a registered Haxe SDK, or add one from the field's drop-down list.
+Both entries have a **Haxe SDK:** field. Pick a registered Haxe SDK, or add one from the field's drop-down list. The
+SDK you pick becomes the project default.
 
 ### The templates of Haxe Template
 
@@ -22,7 +23,7 @@ Both entries have a **Haxe SDK:** field. Pick a registered Haxe SDK, or add one 
 | **HXML** | **Target:**, **Main class:**, **Dead code elimination:**, **Output:**; **Generate source map** for JavaScript; **Stage:**, **FPS:**, **Background:** and **SWF version:** for Flash | `src/<Main class>.hx` and `build.hxml` |
 | **Lime**, **OpenFL** | **Target:**, **Application name:**, **Package:**, **Window size:** and **FPS:** | `project.xml` and `src/Main.hx` |
 | **NME** | the same as Lime | `project.nmml` and `src/Main.hx` |
-| **Haxelib** | **Library name:**, **License:**, **Version:**, **Description:**, **URL:**, **Tags:**, **Contributors:**, **Release note:** | `haxelib.json`, a starter class in `src`, and `dev.hxml`, a build file for IDE support (completion and diagnostics) that compiles the library with `--interp` |
+| **Haxelib** | **Library name:**, **License:**, **Version:**, **Description:**, **URL:**, **Tags:**, **Contributors:** and **Release note:** | `haxelib.json`, a starter class in `src`, and `dev.hxml`, a build file for IDE support (completion and diagnostics) that compiles the library with `--interp` |
 
 The HXML template offers these targets: **HashLink (VM bytecode)**, **HashLink (HL/C sources)**, **JavaScript**,
 **Neko**, **C++ (hxcpp)**, **JVM (.jar)**, **Java (generated sources)**, **C# (generated sources)**, **PHP**,
@@ -71,12 +72,13 @@ When the project opens, the plugin does this for you:
   **Add as Haxe Build File**. See [Build Files](Build-Files).
 - **Source folders.** If a module has no source folders yet, the class paths of its build files become source folders,
   and the folders the builds write to are excluded. A module that already has source folders is left alone.
+- **The build of each file.** Each source file is analyzed with the build file that compiles it, and the status bar
+  shows which one. See [Resolve Context](Resolve-Context).
 - **The active build file.** If the project has exactly one build file, it becomes the active build file.
 - **The SDK.** Each module gets the SDK chosen for it, or the project default. See
   [Choose the SDK](#choose-the-sdk).
 - **Libraries.** The haxelib libraries your build files use show up under **External Libraries** in the **Project**
-  view. The IDE syncs the project automatically the first time you open it, unless you switched off
-  **Sync project after changes in the build scripts:** in **Settings | Build, Execution, Deployment | Build Tools**.
+  view. The plugin resolves them each time it opens a trusted project; an untrusted project waits until you trust it.
   See [Libraries and Haxelib](Libraries-and-Haxelib).
 
 When you later edit a build file, a reload button appears in the editor. Click it, or click **Reload Haxe Project**
@@ -84,18 +86,20 @@ in the tool window's toolbar, to pick up the change.
 
 ### What you may need to set yourself
 
-- **The SDK**, when no project default is set yet. See [Choose the SDK](#choose-the-sdk).
-- **The active build file**, when the project has more than one build file. Right-click the build file in the tool
-  window and choose **Set as Active Build File**.
-- **The Build command**, if you want **Build | Build Project** to build with Haxe. An opened project has none until you
-  set it: right-click an action under a build file, such as **Build**, and choose **Set as Build Command**. Or click
-  the **Build command** row under **Compilation** to configure it. See [Building and Running](Building-and-Running).
+- **The SDK**, in a project you open from disk that has no project default yet. See
+  [Choose the SDK](#choose-the-sdk).
+- **The active build file**, when several build files compile the same source folders. Right-click the build file in
+  the tool window and choose **Set as Active Build File**.
+- **The Build command**, if **Build | Build Project** should build something other than the module's default build
+  file, or nothing at all. Right-click an action under a build file, such as **Build**, and choose
+  **Set as Build Command**. Or click the value of the **Build command** row under **Compilation** to configure it.
+  See [Building and Running](Building-and-Running).
 - **Missing libraries.** Libraries that are not installed show in red. Right-click the build file's **Libraries** node
   and choose **Install All Missing Libraries**.
 
 ## Trust the project
 
-A Haxe build runs code from the project itself: compiler macros, `.hxp` scripts, and tools such as Lime from a
+A Haxe build runs code from the project itself: compiler macros, `.hxp` scripts and tools such as Lime from a
 project-local haxelib repository. IntelliJ IDEA asks whether you trust a project before it opens one from an unknown
 location. The dialog **Trust and Open Project '…'?** offers **Trust Project**, **Preview in Safe Mode**
 and **Don't Open**. In safe mode, the editor shows a banner with a **Trust project…** link, so you can trust the
@@ -125,8 +129,9 @@ In the **Haxe** tool window, the **SDK** row under a module's **IDE environment*
 
 - **Project default (Haxe 4.3.7)**, for example, means the module follows the project default set in
   **Settings | Build, Execution, Deployment | Build Tools | Haxe**.
-- **Project default (none)** means no project default is set yet. Set one there, or click the row and pick an SDK
-  for this module.
+- **Project default (none)** means no project default is set yet. This happens in a project you opened from disk;
+  the new-project wizard sets the default for you. Set one in **Build Tools | Haxe**, or click the value and pick an
+  SDK for this module.
 
 See [Installation](Installation#register-the-haxe-sdk-in-the-ide) for registering SDKs and choosing them.
 
@@ -135,7 +140,7 @@ See [Installation](Installation#register-the-haxe-sdk-in-the-ide) for registerin
 This walkthrough needs only Haxe. It creates a project that runs in the Haxe interpreter.
 
 1. Choose **File | New | Project** and select **Haxe** in the list on the left.
-2. Enter a **Name:**, for example `hello`, pick a **Haxe SDK:**, and make sure **Add sample code** is selected.
+2. Enter a **Name:**, for example `hello`, pick a **Haxe SDK:** and make sure **Add sample code** is selected.
 3. Click **Create**. The project contains:
 
    `src/Main.hx`:
@@ -158,7 +163,7 @@ This walkthrough needs only Haxe. It creates a project that runs in the Haxe int
 
 4. Open the **Haxe** tool window (**View | Tool Windows | Haxe**).
 5. Expand **Build files** and then **build.hxml**. The file is marked **(Active)**. Under it you see **Target**,
-   **Defines**, **Libraries** and **Actions**.
+   **Defines**, **IDE Overrides**, **Libraries** and **Actions**.
 6. Expand **Actions** and double-click **Build** (it shows the command `haxe build.hxml`). If IntelliJ IDEA asks
    whether to trust the project, trust it.
 7. The **Run** tool window opens and shows the output of the program: a line ending in `Hello, Haxe!`.
@@ -166,6 +171,10 @@ This walkthrough needs only Haxe. It creates a project that runs in the Haxe int
 The first run creates a run configuration named **build.hxml Build**, so you can run it again from the run
 configuration list in the main toolbar. **Build | Build Project** also works: it runs the module's **Build command**
 in a **Haxe Build** tab of the **Run** tool window.
+
+For an interpreter build, **Actions** also has a **Run** row. Double-click it to run the program as a
+**Haxe Interpreter** configuration, or right-click it and choose **Debug**. See
+[Debugging with the Interpreter](Debugging-with-the-Interpreter).
 
 ### Build a program and run its output
 
@@ -189,9 +198,12 @@ see [Installation](Installation#optional-runtimes-for-your-targets).
    the build file first and then runs `out/app.hl`. The output appears in the **Run** tool window.
 5. To debug, right-click **Build & run** and choose **Debug**. See [Debugging HashLink](Debugging-HashLink).
 
+You can start the same from the editor: `src/Main.hx` shows a run icon beside `static function main()`. Click it and
+choose **Run 'build.hxml (HashLink)'** or **Debug 'build.hxml (HashLink)'**.
+
 **Build & run** appears for builds whose output the plugin knows how to launch, such as HashLink bytecode, JavaScript
-and Neko. See [Building and Running](Building-and-Running) for every target, and
-[Run Configurations](Run-Configurations) for the configurations it creates.
+for a browser or Node.js, Neko and C++ executables. See [Building and Running](Building-and-Running) for every target,
+and [Run Configurations](Run-Configurations) for the configurations it creates.
 
 ## Next steps
 

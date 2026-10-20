@@ -1,7 +1,7 @@
 The plugin formats Haxe code with the IDE's own **Reformat Code** action. Its rules follow
 [haxe-formatter](https://github.com/HaxeCheckstyle/haxe-formatter), the formatter that vshaxe (Haxe support for VS
 Code) uses, and it reads a project's `hxformat.json`. This page explains where the formatting rules come from, how
-`hxformat.json` files are used, and the Haxe code style settings.
+`hxformat.json` files are used and the Haxe code style settings.
 
 The most common tasks:
 
@@ -17,7 +17,7 @@ Every Haxe file is formatted with one set of rules. The IDE picks it like this:
 
 | Situation | Rules used |
 |---|---|
-| An `hxformat.json` sits in the file's folder or in a parent folder, up to the project's root folder | That `hxformat.json`. The nearest one wins. |
+| An `hxformat.json` sits in the file's folder or in a parent folder, up to the project's root folder, or up to the file system root for a file outside the project | That `hxformat.json`. The nearest one wins. |
 | No `hxformat.json` above the file, but you chose one with **Use as Haxe Formatting Rules** | The chosen `hxformat.json`. |
 | The `hxformat.json` that applies contains `"disableFormatting": true`, or is not valid JSON | The code style scheme. |
 | No `hxformat.json` applies, or the integration is turned off | The code style scheme in **Settings \| Editor \| Code Style \| Haxe**. |
@@ -41,10 +41,11 @@ the scheme's Haxe settings. It does not create or change a code style scheme.
 How the IDE reads the file:
 
 - It starts from haxe-formatter's built-in defaults and applies the keys in the file on top. A key you leave out keeps
-  haxe-formatter's default, not the scheme's value. IDE options that haxe-formatter has no key for, such as **Format
-  inactive branches** or **Indent documentation comment lines**, keep the scheme's value.
-- It searches the file's folder and then each parent folder, and stops at the project's root folder. A config in a
-  subfolder replaces one higher up, as with the command-line formatter.
+  haxe-formatter's default, not the scheme's value. Most IDE options that haxe-formatter has no key for, such as
+  **Format inactive branches** or **Indent documentation comment lines**, keep the scheme's value.
+- It searches the file's folder and then each parent folder, and stops at the project's root folder. For a file
+  outside the project, such as a library's source, it searches up to the file system root. A config in a subfolder
+  replaces one higher up, as with the command-line formatter.
 - It picks up changes to any file named `hxformat.json` as soon as they are saved.
 
 For example, this file switches to two-space indentation and a 120-column limit, and keeps haxe-formatter's defaults
@@ -63,8 +64,8 @@ for everything else:
 ```
 
 > [!NOTE]
-> The IDE takes the indent size from `tabWidth`, also when `character` is a string of spaces. When you indent with
-> spaces, set `tabWidth` to the number of spaces in `character`, as above; otherwise the IDE indents by 4.
+> The indent is the `character` string: a string of spaces indents by that many spaces, a tab by one tab. `tabWidth`
+> only sets how wide a tab is shown. Other `character` values are not supported.
 
 While a file is formatted by an `hxformat.json`, the code style indicator in the status bar shows **hxformat**. Its
 tooltip names the config file (**Formatting rules from** followed by the path). Click it for these actions:
@@ -78,8 +79,8 @@ tooltip names the config file (**Formatting rules from** followed by the path). 
 |---|---|---|
 | `"disableFormatting": true` | Does not format the folder. | Still formats, with the code style scheme's settings. |
 | `excludes` | Skips matching files. | Ignored: matching files are formatted with the config. |
-| Search for the config | Up to the file system root. | Up to the project's root folder, then the fallback config. |
-| Settings without an exact IDE equivalent | Applied. | Approximated or ignored, without a message. Import the file to see which ones they are. |
+| Search for the config | Up to the file system root. | Up to the project's root folder, then the fallback config. For a file outside the project, up to the file system root. |
+| Settings without an exact IDE equivalent | Applied. | Approximated or ignored, without a message. Import the file to see most of them. |
 
 ### A fallback hxformat.json
 
@@ -102,8 +103,9 @@ The integration is on by default. To format with the scheme's settings even wher
 This option belongs to the code style scheme, so it applies wherever that scheme is used. The status bar action
 **Disable hxformat.json overrides** clears the same option.
 
-While the option is on, the IDE's code style pages show the note **Settings may be overridden by hxformat.json**. Use
-the **hxformat** tab or the status bar action to turn the integration off.
+While the option is on and the project has an `hxformat.json`, or you chose a fallback config, the IDE's code style
+pages show the note **Settings may be overridden by hxformat.json**. Its **Disable** link turns the integration off,
+like the **hxformat** tab and the status bar action.
 
 ## Importing an hxformat.json into a scheme
 
@@ -237,7 +239,7 @@ alone. Under an `hxformat.json`, and after an import, they start at haxe-formatt
 | **Additive Operator Chains** | The same with 160, 60, 4 and 120. |
 | **Multiple Variables in One 'var'** | One per line when the line reaches 80, unless a declarator is at most 15. |
 | **Array Literals** and **Map Literals** | One line when the items total at most 80; fill after a leading break with at least 10 items of one length up to 30, or of at most 10 each; one item per line when an item reaches 30 or from 4 items. |
-| **Object Literals** | One line up to 3 fields if it fits; one field per line when a field reaches 30, the fields total 60, or from 4 fields. |
+| **Object Literals** | One line up to 3 fields if it fits; one field per line when a field reaches 30, the fields total 60 or from 4 fields. |
 
 ### Imports
 
@@ -256,15 +258,15 @@ neither removed nor sorted.
 | Option | Default | What it does |
 |---|---|---|
 | **Format inactive branches** | On | Formats the code in inactive `#if` branches with the same rules as active code, as long as the branch parses cleanly. |
-| **Align unparsable branches to their directives** | Off | Shifts each inactive branch that is not formatted (because it does not parse, or because **Format inactive branches** is cleared) as a whole, so that it lines up with its `#if`/`#else` line. The lines keep their indentation relative to each other. |
+| **Align unformatted branches to their directives** | Off | Shifts each inactive branch that is not formatted (because it does not parse, or because **Format inactive branches** is cleared) as a whole, so that it lines up with its `#if`/`#else` line. The lines keep their indentation relative to each other. |
 
-With both options cleared, inactive branches stay exactly as written. Under an `hxformat.json`, **Align unparsable
+With both options cleared, inactive branches stay exactly as written. Under an `hxformat.json`, **Align unformatted
 branches to their directives** is on, matching haxe-formatter. Which branches are inactive is explained in
 [Conditional Compilation](Conditional-Compilation).
 
 ### hxformat
 
-The **Use the project's hxformat.json when present** option. See
+This tab holds the **Use the project's hxformat.json when present** option. See
 [Turning the integration off](#turning-the-integration-off).
 
 ## haxe-formatter's defaults

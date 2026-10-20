@@ -1,4 +1,4 @@
-The **JavaScript Profiler** profiles Haxe/JavaScript code running in a Chromium-based browser. It starts its own
+The **JavaScript Profiler** profiles Haxe/JavaScript code running in a Chromium-family browser. It starts its own
 browser instance and drives the browser's V8 sampling profiler over the
 [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/). Source maps lead the results back to
 your `.hx` files. For what all profilers share, see [Profiling Overview](Profiling-Overview).
@@ -11,12 +11,12 @@ your `.hx` files. For what all profilers share, see [Profiling Overview](Profili
 - **IntelliJ IDEA Ultimate.**
 - A **Haxe Web Browser** run configuration. For a build with `-js <file>.js` output, **Build & run** in the **Haxe**
   tool window creates one that serves the output folder.
-- A Chromium-based browser selected in the configuration's **Browser:** field: a browser of the Chrome family under
+- A Chromium-family browser selected in the configuration's **Browser:** field: a browser of the Chrome family under
   **Settings | Tools | Web Browsers and Preview**, such as Chrome or Chromium, with the full path of its executable. See
-  [Register the browser](Debugging-JavaScript#register-the-browser). Firefox cannot be profiled.
-- The **Chromium DAP debugger** downloaded. The profiler itself does not use it, but the run configuration reports an
-  error without it and does not start. See
-  [Download the debug adapter](Debugging-JavaScript#download-the-debug-adapter).
+  [Register the browser](Debugging-JavaScript#register-the-browser). Firefox cannot be profiled. When the selected
+  browser does not fit, **Profile with 'JavaScript Profiler'** in the **Haxe** tool window opens the configuration
+  editor, titled
+  **Profiling Needs a Chromium Browser**.
 
 Programs that run in Node.js cannot be profiled.
 
@@ -55,7 +55,7 @@ the project directory when the configuration opens a URL without a content direc
 
 The tab shows the standard **Flame Graph**, **Call Tree** and **Method List** views with **CPU Time** and **Samples**,
 plus the **Haxe Profiler** tab. The plugin turns the generated JavaScript names back into Haxe names, so
-`pack_Main.update` reads `pack.Main.update`. Positions map to the `.hx` sources when the compiled script's source map
+`pack_Main.update` reads as `pack.Main.update`. Positions map to the `.hx` sources when the compiled script's source map
 (`<name>.js.map`) sits next to it in the served directory; otherwise they point at the generated JavaScript. V8
 reports one position per function, so the editor hints show times per function.
 
@@ -75,7 +75,7 @@ another tool. They open with the same views; their positions point at the genera
 
 ## Limitations
 
-- Only Chromium-based browsers; not Firefox and not Node.js.
+- Only Chromium-family browsers; not Firefox and not Node.js.
 - Only the page's main thread is profiled; web workers are not.
 - The memory figure covers the JavaScript heap only.
 - The profiler starts with the browser; it cannot attach to a browser that is already running.
@@ -86,5 +86,4 @@ another tool. They open with the same views; their positions point at the genera
 |---|---|
 | The **JavaScript Profiler** entry is unavailable in the run widget | The configuration's **Browser:** is not a Chromium-family browser, the configuration has neither a content directory to serve nor a URL, or the IDE is still indexing. |
 | **No profiling data arrived - the profiler could not attach to the browser before the run ended.** | The run stopped or the browser closed before the profiler connected to the page. The profiler waits up to 30 seconds for the browser to open its page. |
-| The run configuration reports that the **Chromium DAP debugger** is not downloaded | The configuration requires the debug adapter even for profiling. Click **Download** in the run configuration editor. |
 | The results show `.js` positions instead of `.hx` files | The source map is missing or not next to the script. Profile through **Build & run**, or build with `-D source-map`. |

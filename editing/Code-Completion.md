@@ -4,7 +4,7 @@ This page describes both and the settings that choose between them.
 
 ## Using completion
 
-Completion works like everywhere in IntelliJ IDEA: the list opens while you type, or you open it with
+Completion works as it does everywhere else in IntelliJ IDEA: the list opens while you type, or you open it with
 **Code | Code Completion | Basic**. In Haxe files the list also opens after you type `$` (macro reification), `#`
 (conditional compilation) and `new` followed by a space. It does not open by itself inside comments; invoking it
 explicitly still works there.
@@ -42,7 +42,7 @@ Two related helpers:
 
 Where the code expects a value of an enum type, the enum's values appear at the top of the list. This works for an
 initializer or assignment of a variable whose type is declared, a call or constructor argument, a parameter's default
-value, a return value, and the keys and values of a map literal. It also works for `enum abstract` types.
+value, a return value and the keys and values of a map literal. It also works for `enum abstract` types.
 
 ```haxe
 enum Color { Red; Green; Blue; }
@@ -87,15 +87,16 @@ class Box {
 
 ### Metadata
 
-After `@:` the list offers the compiler's metadata with its documentation. Inside `@:nullSafety(...)`,
-`@:analyzer(...)` and `@:forward(...)` it offers the arguments those metadata accept. With compiler diagnostics on
-(see [Diagnostics and Inspections](Diagnostics-and-Inspections#compiler-diagnostics)), the list also contains the
-metadata your Haxe version and your libraries register with the compiler.
+After `@:` the list offers the metadata your Haxe compiler lists in its help, with its documentation. The plugin reads
+that help in the background the first time an SDK is used; until then, the list offers a built-in set of metadata.
+Inside `@:nullSafety(...)`, `@:analyzer(...)` and `@:forward(...)` it offers the arguments those metadata accept. With
+compiler diagnostics on (see [Diagnostics and Inspections](Diagnostics-and-Inspections#compiler-diagnostics)), the
+list also contains the metadata your Haxe version and your libraries register with the compiler, except with Haxe 3.
 
 ### Conditional compilation
 
 After `#` the list offers `#if`, `#elseif`, `#else`, `#end` and `#error`. Inside a condition it offers the defines of
-the active build. See [Conditional Compilation](Conditional-Compilation).
+the file's build, its [resolve context](Resolve-Context). See [Conditional Compilation](Conditional-Compilation).
 
 ### Documentation comments
 
@@ -117,9 +118,11 @@ initializer of a variable declared with that enum type.
 
 ### Build files
 
-The plugin also completes build files: compiler arguments, library names and versions after `-lib`, and define names
-after `-D` in hxml files, and the `name` and `version` attributes of `<haxelib>` in Lime, OpenFL and NME project files.
-See [Build Files](Build-Files).
+The plugin also completes build files: in hxml files, compiler arguments, library names and versions after `-lib` and
+define names after `-D`; in Lime, OpenFL and NME project files, the `name` and `version` attributes of `<haxelib>`.
+The compiler arguments and define names come from the help of the Haxe SDK of the file's module, which the plugin
+reads in the background the first time; until then, the only argument offered is `-D`, and no define names. See
+[Build Files](Build-Files).
 
 ## Compiler-backed completion
 
@@ -127,8 +130,11 @@ See [Build Files](Build-Files).
 > **Beta.** Compiler-backed completion works and is supported, but may still change.
 
 Macros can add types and members that appear in no source file. The plugin's own analysis cannot see them, but the
-compiler can. The setting **Completion sources:** in **Settings | Build, Execution, Deployment | Compiler |
-Haxe Compiler** decides where completion and code resolution get their symbols:
+compiler can. To let completion ask the compiler:
+
+1. Open **Settings | Build, Execution, Deployment | Compiler | Haxe Compiler**.
+2. Select **Use compiler for IDE features (beta)**. The **Completion** option below it is selected by default.
+3. Choose where completion gets its symbols in **Completion sources:**.
 
 | Value | What you get |
 |---|---|
@@ -136,8 +142,11 @@ Haxe Compiler** decides where completion and code resolution get their symbols:
 | **IDE + compiler (adds generated symbols)** | The default. The plugin's own analysis, plus the types and members that macros generate. |
 | **Compiler only (the compilation server answers every completion)** | Every completion list comes from the compiler. The plugin's own suggestions are turned off. |
 
+While **Use compiler for IDE features (beta)** or **Completion** is cleared, completion uses only the plugin's
+own analysis, and **Completion sources:** cannot be changed.
+
 Both compiler values need the [compilation server](Compilation-Server) to be enabled for the project and for the
-module, a trusted project, and a build file the compiler can work with (see
+module, a trusted project and a build file the compiler can work with (see
 [How the plugin finds the build arguments](Compilation-Server#how-the-plugin-finds-the-build-arguments)).
 
 ### IDE + compiler
@@ -146,17 +155,21 @@ In this mode, the plugin asks the compiler in the background which types and mem
 The answers are kept and used for:
 
 - completion: generated members are marked **(generated)**, and generated types appear with the other types,
-- code resolution: references to generated members and types resolve instead of being reported as unresolved,
-- navigation: **Go to Class** finds generated types, and **Go to Declaration** on a generated member opens a
-  [preview of the generated code](Refactoring-and-Navigation#preview-of-macro-generated-code).
+- code resolution: references to generated types resolve instead of being reported as unresolved,
+- navigation: **Go to Class** finds generated types.
 
-The first answer for a class can take a moment, because the compiler has to compile the module's build once. Until it
+References to generated members resolve whenever **Use compiler for IDE features (beta)** is selected,
+whatever the completion settings. With its **Navigation** option, **Go to Declaration** on such a member opens a
+[preview of the generated code](Refactoring-and-Navigation#preview-of-macro-generated-code).
+
+The first answer for a class can take a moment, because the compiler has to type the module's build once. Until it
 arrives, generated members are missing from the list and may be marked as unresolved. When the answer arrives, the
 editor updates by itself.
 
 > [!TIP]
-> Generated members do not update when you edit a file that a macro reads. Use **Restart Compilation Server** in the
-> **Haxe Compilation Server** tool window. See [Compilation Server](Compilation-Server#restarting-and-stopping).
+> Generated members do not update when you edit a file that a macro reads. Use **Restart Compilation Server**, or
+> **Restart Display Process** if the editor uses one, in the **Haxe Compilation Server** tool window. See
+> [Compilation Server](Compilation-Server#restarting-and-stopping).
 
 ### Compiler only
 
@@ -165,14 +178,22 @@ shows exactly what the compiler suggests at the caret. The plugin adds only the 
 [Functions where a function is expected](#functions-where-a-function-is-expected). **Quick Documentation** shows the
 documentation the compiler sends for each entry.
 
+How a type is inserted depends on what the compiler reports for it:
+
+- Choosing a type the file does not import adds the `import` statement.
+- A type that another visible type of the same name hides is inserted by its full path, for example `haxe.ds.List`
+  where another `List` is visible.
+- After a dotted path such as `haxe.ds.`, also after `new`, in a type hint or in an `import`, the list offers the
+  packages, modules and types under it by their full path.
+
 There is no fallback to the plugin's own completion:
 
 - If the compiler does not answer within a few seconds (for example, while the server is still starting), no list
   appears. Invoke completion again a moment later.
 - Where a new class member starts, where you would type `public`, `var` or `function`, the compiler offers nothing,
   so no list appears there.
-- The module needs a build command (see [Building and Running](Building-and-Running#the-build-command)). If it has
-  none, or the server is off, completion stays empty and a **No completion source** notification appears once. It offers
+- The compilation server must be on for the module. If it is off, completion stays empty and a
+  **No completion source** notification appears once. It offers
   **Configure compilation server** and **Use IDE completion**, which switches **Completion sources:** to
   **IDE only (statically resolved)**.
 

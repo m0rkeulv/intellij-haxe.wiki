@@ -14,15 +14,14 @@ build from the same page or build HashLink from [source](https://github.com/Haxe
 The plugin looks for the HashLink executable (`hl`) in this order:
 
 1. The **Use custom HashLink binary:** field of the run configuration, when you turn it on.
-2. The **HashLink executable:** field in the **Runtimes** section of the Haxe SDK's settings. See
+2. The **HashLink executable:** field under **Runtime Overrides** in
+   **Settings | Build, Execution, Deployment | Build Tools | Haxe**, when it is set. The path must exist; nothing else
+   is tried then.
+3. The **HashLink executable:** field in the **Runtimes** section of the Haxe SDK's settings. See
    [Installation](Installation#tool-and-runtime-paths) for where the SDK settings are.
-3. The environment variables `HASHLINK_BIN`, `HASHLINK` and `HASHLINKPATH`. Each may point at the executable or at
+4. The environment variables `HASHLINK_BIN`, `HASHLINK` and `HASHLINKPATH`. Each may point at the executable or at
    the folder that contains it.
-4. Your `PATH`.
-
-The **HashLink executable:** field under **Runtime Overrides** in
-**Settings | Build, Execution, Deployment | Build Tools | Haxe** is not used for running or debugging HashLink
-programs. Set the path on the Haxe SDK instead.
+5. Your `PATH`.
 
 ## Build for debugging
 
@@ -54,10 +53,10 @@ first; see [The Run Haxe action before-launch step](Building-and-Running#the-run
 
 | Field | What it does |
 |---|---|
-| **Module:** | The module the program belongs to. Its Haxe SDK supplies the HashLink path, and relative paths are resolved against its folder. |
+| **Module:** | The module the program belongs to. Its Haxe SDK supplies the HashLink path unless the project overrides it, and relative paths are resolved against its folder. |
 | **Compiled HashLink binary (.hl / hlboot.dat):** | The bytecode to run. A relative path is resolved against the module's folder. |
 | **Working directory:** | The folder the program runs in. Empty means the folder of the binary. |
-| **Use custom HashLink binary:** | Runs the program with this HashLink executable instead of the one found automatically. Lime and OpenFL builds use it for the runtime copy Lime packages with your game. |
+| **Use custom HashLink binary:** | Runs the program with this HashLink executable instead of the one found automatically. Lime and OpenFL builds use it for the runtime copy Lime packages with your application. |
 
 The configuration has no field for program arguments.
 
@@ -69,11 +68,11 @@ The configuration has no field for program arguments.
   current line that the debugger can enter.
 - **Threads**: when the program stops, every thread stops. Select any thread in the **Frames** view to see its stack
   and variables. You cannot suspend or resume a single thread.
-- **Variables**: locals and arguments, `this`, and a **Statics** group with the static fields of the current class.
-  Objects, arrays, maps, enums, anonymous structures, closures and `Dynamic` values can be expanded. Long arrays and
-  maps show their first 512 entries.
-- **Registers**: a **Registers** tab in the Debug tool window shows the raw HashLink registers of the selected frame,
-  and the CPU registers of the top frame.
+- **Variables**: locals and arguments, `this` and a **Statics** group with the static fields of the current class.
+  Objects, arrays, maps, enums, anonymous structures, closures and `Dynamic` values can be expanded; a closure lists
+  the variables it captured. Long arrays and maps show their first 512 entries.
+- **Registers**: a **Registers** tab in the **Debug** tool window shows the raw HashLink registers of the selected
+  frame, and the CPU registers of the top frame.
 - **Evaluate Expression**, watches and hover: full Haxe expressions with operators, field access, array and map
   indexing (`map[key]`), the ternary operator, `is`, calls to functions and methods, string literals and `new`.
   Names are looked up in this order: local variables, fields of `this`, static fields of the current class, then
@@ -90,7 +89,7 @@ Graphical programs, such as games built with Heaps or SDL, open their window as 
 ## Limitations
 
 - **Step Into does not enter every call.** Calls that are dispatched at run time are stepped over: calls through an
-  interface, calls to a method that a subclass overrides, calls to `dynamic` methods, and calls through a function
+  interface, calls to a method that a subclass overrides, calls to `dynamic` methods and calls through a function
   value (a closure). Set a breakpoint in the function you want to reach instead.
 - **Creating values in Evaluate depends on your program.** `new MyClass(...)` works only for classes your program
   creates somewhere itself; for other classes the debugger reports it as unavailable.

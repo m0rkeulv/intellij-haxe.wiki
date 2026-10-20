@@ -15,7 +15,7 @@ This page covers what is special about Flash and AIR. For the workflow all debug
 | What | Needed for | Where to get it |
 |---|---|---|
 | The Flash/Flex plugin from JetBrains | Debugging SWFs and AIR applications | **Settings \| Plugins**, **Marketplace** tab |
-| A Flex/AIR SDK, registered in the IDE | Debugging SWFs and AIR applications; running AIR applications | The AIR SDK from HARMAN: [download](https://airsdk.harman.com/download), [installation guide](https://airsdk.dev/docs/basics/getting-started). The Flash/Flex plugin also accepts a Flex SDK. |
+| A Flex/AIR SDK, registered in the IDE | Debugging SWFs and AIR applications. Running an AIR application needs only the SDK's `adl`, which may also come from the `AIR_SDK` environment variable. | The AIR SDK from HARMAN: [download](https://airsdk.harman.com/download), [installation guide](https://airsdk.dev/docs/basics/getting-started). The Flash/Flex plugin also accepts a Flex SDK. |
 | A standalone Flash Player, a debugger version for debugging | Running and debugging a SWF with **Haxe Flash Application** | See below |
 
 To debug a SWF, the standalone player must be a debugger version (the "projector content debugger"); the Haxe manual
@@ -58,14 +58,14 @@ The **Haxe Flash Application** run configuration opens a SWF in the standalone F
   configuration named after the build file, such as `build.hxml (Flash)`. It builds the file before every launch and
   points to the compiled SWF. The Flash player and the Flex/AIR SDK cannot be guessed; set them in the configuration
   or in the settings above.
-- **By hand.** Open **Run | Edit Configurations**, click **+**, choose **Haxe** and then **Haxe Flash Application**.
+- **By hand.** Open **Run | Edit Configurations…**, click **+**, choose **Haxe** and then **Haxe Flash Application**.
   To have it build your project first, add a **Run Haxe action** step under **Before launch**.
 
 ### Fields that matter for debugging
 
 | Field | Meaning |
 |---|---|
-| **Swf file:** | The SWF to debug. A relative path is resolved against the project folder. |
+| **Swf file:** | The SWF to debug. A relative path is resolved against the module's folder. |
 | **Flex SDK (debug):** | The Flex/AIR SDK whose debugger runs the session. The first entry, **Use the Haxe SDK's Flex/AIR SDK**, takes the one from **Build Tools \| Haxe** or the Haxe SDK. |
 | **Flash player (run):** | The standalone Flash Player executable. A debug session opens the SWF with it, too. When it is empty, the **Flash player executable:** from **Build Tools \| Haxe** or the Haxe SDK is used; when none is set anywhere, the debugger opens the SWF with the program your system associates with `.swf` files. |
 
@@ -73,15 +73,16 @@ See [Run Configurations](Run-Configurations#haxe-flash-application) for the rema
 
 ### Start debugging
 
-1. Launch the configuration with **Debug**. Its build step compiles the SWF with `-debug`; see
+1. Launch the configuration with **Debug**. Its build step compiles the SWF with `-debug -D fdb`; see
    [Debug builds are made for you](Debugging-Overview#debug-builds-are-made-for-you).
 2. The debugger starts and opens the SWF in the player.
 3. The player connects to the debugger, and your breakpoints become active. Until it connects, the debugger shows
    **Waiting for AIR or Flash player to connect**.
 
-If the debugger keeps waiting, check that the player is a debugger version. If it is, compile with `-D fdb` as well:
-Haxe marks a SWF as debuggable for the Flash debugger only when `fdb` is defined, and documents the define as
-enabling full debug information for `fdb` ([Haxe manual](https://haxe.org/manual/compiler-usage-flags.html)).
+Haxe marks a SWF as debuggable for the Flash debugger only when `fdb` is defined
+([Haxe manual](https://haxe.org/manual/compiler-usage-flags.html)), which is why the build step adds it. If the
+debugger keeps waiting, check that the player is a debugger version. A configuration that builds without a
+**Run Haxe action** step needs `-D fdb` in your build file.
 
 ## Debug an AIR application
 
@@ -90,12 +91,12 @@ The **Haxe AIR Application** run configuration starts a desktop AIR application 
 ### Create the configuration
 
 - **Lime and OpenFL `air` target.** Use **Build & run** in the **Haxe** tool window, as for a SWF. The configuration
-  is named like `project.xml (AIR)` and points to the descriptor `application.xml` in the `air` folder of the export
-  directory, with `air/bin` as the content root.
+  is named like `project.xml (AIR)` and points to the descriptor `application.xml` and the content root in the folder
+  the project's `<config:air output-directory>` names, or in the `air` folder of the export directory by default.
 - **Other build files.** **Build & run** of a plain `-swf` build creates a **Haxe Flash Application**. To run the SWF
   as an AIR application instead, write an
   [application descriptor](https://airsdk.dev/docs/building/application-descriptor-files/introduction) and create a
-  **Haxe AIR Application** by hand: **Run | Edit Configurations**, **+**, **Haxe**, **Haxe AIR Application**.
+  **Haxe AIR Application** by hand: **Run | Edit Configurations…**, **+**, **Haxe**, **Haxe AIR Application**.
 
 ### Fields that matter for debugging
 
@@ -111,8 +112,8 @@ See [Run Configurations](Run-Configurations#haxe-air-application) for all fields
 
 ### Run and debug
 
-- **Run** starts `adl` with the `-nodebug` option. This does not use the Flash/Flex plugin, but it needs the
-  registered Flex/AIR SDK that `adl` comes from, and registering one requires the plugin.
+- **Run** starts `adl` with the `-nodebug` option. This does not use the Flash/Flex plugin: `adl` comes from the
+  configuration's Flex/AIR SDK, from **Build Tools | Haxe** or from the `AIR_SDK` environment variable.
 - **Debug** starts the debugger first and then `adl` without `-nodebug`, so that the application connects to the
   waiting debugger. The configuration's build step compiles with `-debug`. The output of `adl` and its exit code
   appear in the console of the **Debug** tool window. When you close the application, the session ends; when you
@@ -143,16 +144,14 @@ configuration without a **Run Haxe action** step uses the module's files instead
 
 ## Good to know
 
-- SWF builds never compile through the compilation server, because it can produce a broken SWF when the same build is
-  compiled twice. See [Compilation Server](Compilation-Server).
+- A SWF built a second time through the compilation server can fail at start with `VerifyError #1053`, a bug in the
+  Haxe compiler. Restart the server, or build without it, for a clean SWF; see
+  [A rebuilt SWF fails at load](Compilation-Server#a-rebuilt-swf-fails-at-load).
 - Flash and AIR unit tests run under `adl` and can be debugged the same way; see [Unit Tests](Unit-Tests#debug-tests).
 - Profiling works for AIR applications only, with IntelliJ IDEA Ultimate; see
   [Profiling Flash and AIR](Profiling-Flash-and-AIR).
 - The configurations cover a SWF in the standalone player and desktop AIR applications. There are no options for a
   SWF inside a web page or for AIR on mobile devices.
-- **Build & run** recognizes the Lime `air` target by its default `air` export folder. If your project file puts the
-  AIR output elsewhere, **Build & run** creates a **Haxe Flash Application**; create the **Haxe AIR Application** by
-  hand.
 
 ## If something goes wrong
 

@@ -3,8 +3,8 @@ development loop: writing code with completion and refactoring, building for any
 testing and profiling.
 
 > [!NOTE]
-> **Version 2.0 is in beta.** 
-> 
+> **Version 2.0 is in beta.**
+>
 > It changes how projects are configured: settings now live in the **Haxe** tool window
 > and in your build files, instead of in **Project Structure**. Projects set up with 1.x need a one-way migration,
 > so back them up first. See [Migrating from 1.x](Migrating-from-1.x).
@@ -16,8 +16,8 @@ testing and profiling.
 
 1. [Installation](Installation): install the plugin and a Haxe SDK.
 2. [Your First Project](Your-First-Project): create a project or open an existing one.
-3. [Core Concepts](Core-Concepts): modules, build files, targets and language levels. Read this once; the rest of
-   the plugin builds on it.
+3. [Core Concepts](Core-Concepts): modules, build files, the resolve context, targets and language levels. Read this
+   once; the rest of the plugin builds on it.
 
 Coming from version 1.x? Start with [Migrating from 1.x](Migrating-from-1.x).
 
@@ -25,20 +25,20 @@ Coming from version 1.x? Start with [Migrating from 1.x](Migrating-from-1.x).
 
 | Area | What you get | Start here |
 |---|---|---|
-| Projects | hxml, Lime, OpenFL, NME and HXP build files; targets; defines; haxelib libraries | [The Haxe Tool Window](The-Haxe-Tool-Window) |
+| Projects | hxml, Lime, OpenFL, NME and HXP build files; the build each file is analyzed under; targets; defines; haxelib libraries | [The Haxe Tool Window](The-Haxe-Tool-Window) |
 | Building and running | build commands, custom actions, run configurations for every target | [Building and Running](Building-and-Running) |
-| Debugging | HashLink, HXCPP, JavaScript in the browser, the interpreter, Flash and AIR | [Debugging Overview](Debugging-Overview) |
+| Debugging | HashLink, HXCPP, JavaScript in the browser and in Node.js, the interpreter, Flash and AIR | [Debugging Overview](Debugging-Overview) |
 | Testing | utest, munit, buddy and tink_unittest, with gutter markers (except buddy) and results in the test runner | [Unit Tests](Unit-Tests) |
-| Profiling | HashLink, HXCPP, AIR, JavaScript in Chromium-based browsers | [Profiling Overview](Profiling-Overview) |
+| Profiling | HashLink, HXCPP, AIR, JavaScript in Chromium-family browsers | [Profiling Overview](Profiling-Overview) |
 | Editing | completion, compiler diagnostics, inspections, refactorings, formatting | [Code Completion](Code-Completion) |
 | Settings | every settings page and option in one place | [Settings Reference](Settings-Reference) |
 
 ## Requirements
 
-- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers, Flash/AIR debugging and running AIR apps need an IntelliJ IDEA
-  Ultimate subscription; everything else works without one.
-- **A Haxe SDK.** Most features work with any Haxe 4 release. Some need a newer one: the debuggers need Haxe 4.1 or
-  later, and compiler diagnostics need Haxe 4.3.5 or later. See [Supported Versions](Supported-Versions).
+- **IntelliJ IDEA 2026.2 or 2026.3.** The profilers, Flash/AIR debugging and the project diagram need an IntelliJ
+  IDEA Ultimate subscription; everything else works without one.
+- **A Haxe SDK.** Most features work with any Haxe 4 release. The debuggers need Haxe 4.1 or later, and compiler
+  diagnostics need Haxe 4.3.5 or later, or Haxe 3.4.7. See [Supported Versions](Supported-Versions).
 
 The plugin is available on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/6873) and on the
 [GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases). During the 2.0 beta, the Marketplace

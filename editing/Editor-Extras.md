@@ -29,7 +29,8 @@ Build files in hxml format have their own page, **Settings | Editor | Color Sche
 
 More highlighting in Haxe files:
 
-- **Colors in hex literals**: a six-digit color literal such as `0xFF8800` shows a color swatch in the gutter.
+- **Colors in hex literals**: a six-digit color literal such as `0xFF8800` shows a color swatch in the gutter. Click
+  the swatch to pick another color; the literal is rewritten in place.
 - **Regular expressions**: the pattern of a regular expression literal (`~/[a-z]+/i`) is highlighted and checked as a
   regular expression.
 - **GLSL shaders**: with the [GLSL](https://plugins.jetbrains.com/plugin/18470-glsl) plugin installed, the strings of
@@ -50,7 +51,7 @@ Haxe doc comments start with `/**` and end with `**/`, and their text is Markdow
   open by itself in comments.
 - Tags and `inline code` are highlighted with the **Documentation tag** and **Documentation inline code** colors.
 - A fenced code block is highlighted as the language in its first word: ```` ```haxe ````, ```` ```hx ```` or a fence
-  without a language as Haxe, other words as the IDE language of that name (for example ```` ```json ````). Errors
+  without a language as Haxe; other words as the IDE language of that name (for example ```` ```json ````). Errors
   inside code blocks are not reported, and Haxe code blocks offer no completion.
 
 How doc comments are indented when you reformat is a code style option; see
@@ -100,6 +101,7 @@ on by default:
 | **for-loop types** | The type of a `for` loop variable. |
 | **capture variable types** | The type of a variable that captures the value in a `switch` case, such as `case var x:`. |
 | **Enum extractor types** | The types of the values bound by an enum pattern, such as `case Rgb(r, g, b):`. |
+| **Compiler types (beta)** | The types the Haxe compiler infers for these declarations. It shows hints only while the compiler provides the type hints; see [Type hints from the compiler](#type-hints-from-the-compiler). |
 
 Under **Parameter names**, the plugin shows the parameter name next to an argument. It has these options:
 
@@ -111,7 +113,28 @@ Under **Parameter names**, the plugin shows the parameter name next to an argume
 | **Parameter name hints also for non-literal arguments** | Off: hints are shown only for literal arguments, such as numbers and strings. |
 
 Calls to common methods such as `get(...)`, `set(...)` and `indexOf(...)` are excluded by default; edit the exclude
-list in the same settings page.
+list on the same settings page.
+
+### Type hints from the compiler
+
+> [!NOTE]
+> **Beta.** Type hints from the compiler work and are supported, but may still change.
+
+The other type hints come from the plugin's own analysis. To show the types the Haxe compiler infers instead:
+
+1. Open **Settings | Build, Execution, Deployment | Compiler | Haxe Compiler**.
+2. Select **Use compiler for IDE features (beta)**. The **Type inlays** option below it is selected by
+   default.
+
+Then:
+
+- The **Compiler types (beta)** hint shows the types, and the plugin's other type hints show nothing.
+- A type name in a hint is a link to the type's declaration.
+- A declaration the compiler has not answered for shows no hint; the plugin does not fill in a type of its own.
+- The types of class members follow the files on disk and update after you save. In a file with unsaved changes, the
+  plugin asks the compiler about each declaration with the editor's text, and with Haxe 3.4.7 it always does.
+
+This needs the [compilation server](Compilation-Server), switched on for the module.
 
 ## Templates
 
@@ -124,6 +147,7 @@ group **Haxe**, where you can change them or add your own.
 |---|---|
 | `iter` | A `for (o in array)` loop over an array in scope. |
 | `itar` | An indexed loop, `for (i in 0...array.length)`, with `var o = array[i];` inside. |
+| `ritar` | A reverse indexed loop, `var i = array.length; while (i-- > 0)`, with `var o = array[i];` inside. |
 | `pv`, `prv` | `public var`, `private var` |
 | `psv`, `prsv` | `public static var`, `private static var` |
 | `psiv`, `psc` | `public static inline var` (both expand to the same text) |
@@ -197,7 +221,7 @@ method or local function.
   name adds `>`, and typing `{` after `$` in a string adds `}`.
 - **Comments**: **Comment with Line Comment** uses `//`, **Comment with Block Comment** uses `/* */`. In hxml files,
   line comments use `#`.
-- **Complete Current Statement**: adds a missing semicolon, turns a bare `if` into an `if (...) {}` statement, and
+- **Complete Current Statement**: adds a missing semicolon, turns a bare `if` into an `if (...) {}` statement and
   adds the braces of a class body. It also works in inactive `#if` branches.
 - **Move Statement Up** and **Move Statement Down**: on a declaration such as a class or a function, move the whole
   declaration past its neighbor, together with its doc comment and metadata.
@@ -231,7 +255,7 @@ Quick fixes for reported problems are described in [Diagnostics and Inspections]
 A string literal whose content names a file or a class becomes a link: Ctrl+click it (Cmd+click on macOS), or use
 **Navigate | Declaration or Usages**.
 
-- **File paths**: an absolute path, a path relative to the project's root folder, or a path relative to the folder of
+- **File paths**: an absolute path, a path relative to the project's root folder or a path relative to the folder of
   the current file, for example `"assets/data/levels.json"`. These links use the **File link** color of the
   **String** group.
 - **Qualified names**: a dotted name of a class or of a member, for example `"com.example.Main"` or
@@ -256,7 +280,7 @@ When a Haxe file belongs to a module without a usable Haxe SDK, a banner appears
 - **No Haxe SDK is configured for this module - pick one here or in the Haxe tool window under Environment**. Click
   **Setup SDK** in the banner to pick or add an SDK for the module.
 - **Haxe SDK has no valid root. Set up or change SDK.** when none of the SDK's folders contains the Haxe standard
-  library, or **Haxe SDK has multiple roots. This may lead to unexpected behavior.** when the SDK lists more than one
-  root folder.
+  library. With the `HAXE_STD_PATH` environment variable set, the banner names it instead:
+  **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains the standard library**.
 
 See [Installation](Installation) for registering a Haxe SDK.

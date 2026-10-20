@@ -1,5 +1,5 @@
-Debug Haxe code compiled to JavaScript while it runs in a web browser, or in Node.js when you debug unit tests. You set
-breakpoints in your `.hx` files; the source maps the compiler writes connect them to the generated JavaScript.
+Debug Haxe code compiled to JavaScript while it runs in a web browser or in Node.js. You set breakpoints in your `.hx`
+files; the source maps the compiler writes connect them to the generated JavaScript.
 
 This page covers what is special about JavaScript. For the workflow all debuggers share, see
 [Debugging Overview](Debugging-Overview).
@@ -7,26 +7,26 @@ This page covers what is special about JavaScript. For the workflow all debugger
 ## How it works
 
 The IDE does not control the browser directly. It uses the open-source debug adapters that VS Code also uses. An
-adapter runs on Node.js, starts the browser, and passes breakpoints, steps and values between the browser and the IDE.
-The adapters speak the Debug Adapter Protocol (DAP), which is where the "DAP" in their names comes from. Which adapter
-you need depends on the browser:
+adapter runs on Node.js, starts the browser and passes breakpoints, steps and values between the browser and the IDE.
+The adapters speak the Debug Adapter Protocol (DAP). Which adapter you need depends on the browser:
 
 | Browser | Debug adapter, as the run configuration names it | Project |
 |---|---|---|
-| Chromium family: Google Chrome, Chromium, Microsoft Edge, or another browser listed with the Chrome family | **Chromium DAP debugger** 1.117.0 | [vscode-js-debug](https://github.com/microsoft/vscode-js-debug) (MIT license), from its GitHub releases |
-| Firefox | **Firefox DAP debugger** 2.15.0 | [vscode-firefox-debug](https://github.com/firefox-devtools/vscode-firefox-debug) (MIT license), from [Open VSX](https://open-vsx.org/extension/firefox-devtools/vscode-firefox-debug) |
+| Chromium family: Google Chrome, Chromium, Microsoft Edge or another browser listed with the Chrome family; also Node.js programs | **js-debug adapter (Chromium, Node.js)** 1.117.0 | [vscode-js-debug](https://github.com/microsoft/vscode-js-debug) (MIT license), from its GitHub releases |
+| Firefox | **Firefox DAP adapter** 2.15.0 | [vscode-firefox-debug](https://github.com/firefox-devtools/vscode-firefox-debug) (MIT license), from [Open VSX](https://open-vsx.org/extension/firefox-devtools/vscode-firefox-debug) |
 
 Safari, Internet Explorer and other browsers cannot be debugged.
 
 The adapters are not part of the plugin. You download each one once, from the run configuration:
 
-- Nothing is downloaded until you click **Download**. A debug session never downloads anything.
+- Nothing is downloaded until you click **Download**. A debug session never downloads anything. The download uses
+  the IDE's HTTP proxy settings.
 - The plugin downloads one fixed version of each adapter and checks its SHA-256 checksum before unpacking anything. A
   file that does not match is refused.
 - The adapters are stored in the folder `haxe/debug-adapters` of the IDE's
   [system directory](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html#system-directory)
-  and are shared by all projects. Each IDE version has its own system directory, so after upgrading to a new IDE
-  version you download them again.
+  and are shared by all projects. Each IDE version has its own system directory, so after upgrading to a new IDE version
+  you download them again.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ The debugger starts the browser you select in the run configuration, taken from 
 
 ### Install Node.js
 
-Install Node.js 18 or later. The plugin uses the first Node.js it finds, in this order:
+Install Node.js 18 or later. To run the debug adapter, the plugin uses the first Node.js it finds, in this order:
 
 1. The run configuration, when you select **Override Node.js executable:** and enter a path.
 2. **NodeJS executable:** in the **Runtime Overrides** group of
@@ -76,7 +76,7 @@ The **Haxe Web Browser** run configuration runs and debugs a page in a browser. 
   (for example `-js bin/main.js`, or the Lime `html5` target) and choose **Debug**. The first time, this creates a
   configuration named after the build file, such as `build.hxml (Browser)`. It builds the file before every launch,
   and its content directory is the folder of the compiled `.js` file.
-- **By hand.** Open **Run | Edit Configurations**, click **+**, choose **Haxe** and then **Haxe Web Browser**. To have
+- **By hand.** Open **Run | Edit Configurations…**, click **+**, choose **Haxe** and then **Haxe Web Browser**. To have
   it build your project first, add a **Run Haxe action** step under **Before launch**.
 
 In the configuration, choose the browser in **Browser:**. **Default** means the first active browser in the list. See
@@ -85,19 +85,22 @@ In the configuration, choose the browser in **Browser:**. **Default** means the 
 ### Download the debug adapter
 
 Below **Browser:**, the configuration shows the adapter the selected browser needs, for example
-`Chromium DAP debugger 1.117.0 —` followed by a **Download** link.
+`js-debug adapter (Chromium, Node.js) 1.117.0 —` followed by a **Download** link.
 
 1. Select the browser you want to debug with.
-2. Click **Download**. The line changes to **Chromium DAP debugger 1.117.0 — downloading...** and then to
-   **Chromium DAP debugger 1.117.0 — downloaded**, with a folder icon that opens the adapter's folder.
+2. Click **Download**. The line changes to **js-debug adapter (Chromium, Node.js) 1.117.0 — downloading...** and
+   then to **js-debug adapter (Chromium, Node.js) 1.117.0 — downloaded**, with a folder icon that opens the adapter's
+   folder.
 
 Until the adapter is downloaded, the configuration shows the error
-**Chromium DAP debugger 1.117.0 is not downloaded** (or the same for the Firefox adapter), and it cannot start, not
-even with **Run**. If you start it anyway, the IDE opens the configuration, and you can click **Download** there. If
-the download fails, the line shows **Adapter download failed:** and the reason, and the **Download** link comes back.
+**js-debug adapter (Chromium, Node.js) 1.117.0 is not downloaded** (or the same for the Firefox adapter) for
+**Debug**. If you start **Debug** anyway, the IDE opens the configuration, and you can click **Download** there.
+**Run** and **Profile** start without the adapter. If the download fails, the line shows **Adapter download failed:**
+and the reason, and the **Download** link comes back.
 
-To debug unit tests in Node.js you need the **Chromium DAP debugger**. Download it from any **Haxe Web Browser**
-configuration with a Chromium-family browser selected.
+Node.js programs and JavaScript unit tests need the js-debug adapter too. The **Node.js Application** configuration
+has the same **Download** link; a **Haxe Web Browser** configuration with a Chromium-family browser selected works as
+well.
 
 ## Where the page comes from
 
@@ -139,9 +142,8 @@ save this page as `bin/index.html` and use `bin` as the content directory:
 The server tells the browser not to cache anything, so a rebuilt script is always loaded fresh.
 
 > [!NOTE]
-> The content directory must exist when you start the configuration. Before the first build it usually does not, and
-> the configuration shows **Content directory does not exist: ...** instead of starting. Build the project once
-> first.
+> Before the first build the content directory usually does not exist yet. The configuration then shows
+> **Content directory does not exist: ...** as a warning and starts anyway, so its build step can create the folder.
 
 ### Served by your own server
 
@@ -210,16 +212,26 @@ inactive thread.
 
 For sessions with many workers, use a Chromium-family browser.
 
-## Debugging in Node.js
+## Node.js programs
 
-There is no run configuration for debugging a Node.js program. Node.js is debugged when you debug unit tests whose
-build compiles to JavaScript; see [Debug tests](Unit-Tests#debug-tests). The plugin then starts the tests with
-`node --inspect-brk` and attaches the **Chromium DAP debugger**, which sets your breakpoints before the first test
-runs.
+A program for Node.js runs and debugs with the **Node.js Application** run configuration. An hxml file that compiles
+to JavaScript has a **Build & run** entry for it in the **Haxe** tool window, next to the browser one; see
+[Building and Running](Building-and-Running#build--run). The first **Run** or **Debug** creates a configuration
+named like `node.hxml (Node.js)`. See [Run Configurations](Run-Configurations#nodejs-application) for its fields.
 
-This needs Node.js 18 or later (from **Build Tools | Haxe**, the Haxe SDK or the `PATH`, as above) and the downloaded
-**Chromium DAP debugger**. Lime and OpenFL `html5` tests run in a browser instead; see
-[Unit Tests](Unit-Tests#lime-openfl-and-nme-tests-build-files).
+**Debug** starts the program with `node --inspect-brk` and attaches the js-debug adapter, which sets your breakpoints
+before the first line runs, so breakpoints in code that runs at startup are hit too. The program's output appears in
+the console once; the adapter's own messages are not shown. Expressions run as JavaScript, as in the browser.
+
+This needs:
+
+- Node.js 18 or later, from the configuration's **Executable:**, **Build Tools | Haxe**, the Haxe SDK or the `PATH`;
+- the js-debug adapter, downloaded with the **Download** link in the configuration;
+- source maps: compile with `-debug`; **Build & run** adds it when you choose **Debug**.
+
+Unit tests compiled to JavaScript are debugged the same way; see [Debug tests](Unit-Tests#debug-tests). Lime and
+OpenFL `html5` tests run in a browser instead; see [Unit Tests](Unit-Tests#lime-openfl-and-nme-tests-build-files).
+Node.js programs cannot be profiled yet.
 
 ## Limitations
 
@@ -235,7 +247,7 @@ This needs Node.js 18 or later (from **Build Tools | Haxe**, the Haxe SDK or the
 
 | Message | What to do |
 |---|---|
-| **... is not downloaded** | Click **Download** in the configuration. |
+| **... is not downloaded** | Click **Download** in the configuration. Only **Debug** needs the adapter. |
 | **... has no usable executable. Set its path under Settings \| Tools \| Web Browsers.** | Set the full path of the browser's executable in **Settings \| Tools \| Web Browsers and Preview**. |
 | **Debugging supports Firefox and Chromium-family browsers; ... is neither. Pick another browser.** | Choose Firefox or a Chromium-family browser. |
 | **Node.js was not found on PATH. ...** | Install Node.js, or set its path as described above. |

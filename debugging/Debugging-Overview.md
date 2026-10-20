@@ -12,7 +12,8 @@ Flash and AIR, see their own pages.
 |---|---|---|
 | HashLink bytecode (`-hl out.hl`) | **HashLink Application** | [Debugging HashLink](Debugging-HashLink) |
 | C++ (hxcpp) desktop programs | **HXCPP Application (IntelliJ)**; also **HXCPP Application (vshaxe)** and **HXCPP Application (legacy)** for existing setups | [Debugging HXCPP](Debugging-HXCPP) |
-| JavaScript (`-js`) | **Haxe Web Browser** | [Debugging JavaScript](Debugging-JavaScript) |
+| JavaScript (`-js`) in a browser | **Haxe Web Browser** | [Debugging JavaScript](Debugging-JavaScript) |
+| JavaScript (`-js`) in Node.js | **Node.js Application** | [Debugging JavaScript](Debugging-JavaScript#nodejs-programs) |
 | The Haxe interpreter (`--interp`) and macros | **Haxe Interpreter** | [Debugging with the Interpreter](Debugging-with-the-Interpreter) |
 | Flash (`-swf`) and AIR | **Haxe Flash Application**, **Haxe AIR Application** (IntelliJ IDEA Ultimate) | [Debugging Flash and AIR](Debugging-Flash-and-AIR) |
 
@@ -27,7 +28,7 @@ Unit tests can be debugged too, on the interpreter, HashLink, C++, Flash and Jav
 ## Requirements
 
 - **Haxe 4.1 or later.**
-- The runtime or toolchain of your target: a HashLink runtime, a C++ compiler with the hxcpp library, or a browser
+- The runtime or toolchain of your target: a HashLink runtime, a C++ compiler with the hxcpp library or a browser
   and Node.js. The interpreter needs nothing extra.
 - For Flash and AIR: IntelliJ IDEA Ultimate with the Flash/Flex plugin, and a Flex/AIR SDK.
 
@@ -41,11 +42,11 @@ The quickest way is the **Haxe** tool window:
 1. Open the **Haxe** tool window and expand your build file and its **Actions** group.
 2. Right-click the **Build & run** entry and choose **Debug**.
 
-The first time, the plugin creates a run configuration named after the build file, for example
-`build.hxml (HashLink)`. It builds the file before every launch, and the next launch reuses it. The **Build & run**
-entry appears when the build produces something the plugin can launch: HashLink bytecode, JavaScript, a Flash or AIR
-`swf`, a Neko program, and C++ programs of Lime, OpenFL and NME projects. For a C++ build from a plain hxml file,
-create the configuration yourself; see [Debugging HXCPP](Debugging-HXCPP).
+The first time, the plugin creates a run configuration named after the build file, for example `build.hxml (HashLink)`.
+It builds the file before every launch, and the next launch reuses the configuration. The **Build & run** entry appears
+when the build produces something the plugin can launch: HashLink bytecode, JavaScript for a browser or Node.js, a Flash
+or AIR SWF, a Neko program and C++ executables. An interpreter build has a **Run** entry instead, with **Debug** in its
+context menu. See [Building and Running](Building-and-Running#build--run).
 
 You can also select any Haxe run configuration in the toolbar and click **Debug**. To create one by hand, use
 **Run | Edit Configurations…**, click **+**, open the **Haxe** group and pick the configuration type.
@@ -60,21 +61,24 @@ keep a separate debug build file.
 
 | Build file and target | Added when you launch with **Debug** |
 |---|---|
-| hxml: HashLink, JavaScript, Flash | `-debug` |
-| hxml: C++ | `-debug -lib intellij-hxcpp-debug-server` |
-| Lime and OpenFL (also HXP projects) | `-debug`; for the `windows`, `mac`, `linux` and `cpp` targets also `--haxelib=intellij-hxcpp-debug-server` |
-| NME | `-debug`; for the `windows`, `mac`, `linux` and `cpp` targets also `--library intellij-hxcpp-debug-server` |
+| hxml: HashLink, JavaScript | `-debug` |
+| hxml: Flash | `-debug`; for a **Haxe Flash Application** also `-D fdb`, which the Flash Player debugger needs |
+| hxml: C++ | `-debug` and the debug server library of the configuration being debugged: `-lib intellij-hxcpp-debug-server` for **HXCPP Application (IntelliJ)**, `-lib hxcpp-debug-server` for **HXCPP Application (vshaxe)**, nothing more for **HXCPP Application (legacy)** |
+| Lime and OpenFL (also HXP projects) | `-debug`; for the `windows`, `mac`, `linux` and `cpp` targets also `--haxelib=` and the configuration's debug server library; for the `flash` target of a **Haxe Flash Application** also `-Dfdb` |
+| NME | `-debug`; for the `windows`, `mac`, `linux` and `cpp` targets also `--library` and the configuration's debug server library; for the `flash` target of a **Haxe Flash Application** also `-Dfdb` |
 | HXP scripts | nothing |
 
 To check or turn this off, edit the configuration, select the **Run Haxe action** step under **Before launch** and
 edit it. The **Run Haxe Action** dialog has the **Add debug arguments when launched with Debug** option and shows
 below it the exact arguments it adds. Turn it off when your build file already carries its own debug flags.
 
-C++ debugging compiles the `intellij-hxcpp-debug-server` library into your program. If it is not installed, the
-launch stops with the notification **Debugging HXCPP builds needs the intellij-hxcpp-debug-server haxelib, which is
-not installed**. Click **Install**, then start debugging again.
+C++ debugging compiles the configuration's debug server library into your program. If it is not installed, the
+launch stops with a notification such as **Debugging HXCPP builds needs the intellij-hxcpp-debug-server haxelib, which
+is not installed**, naming the library of the configuration you debug. Click **Install**, then start debugging
+again.
 
-The interpreter needs no debug build; see [Debugging with the Interpreter](Debugging-with-the-Interpreter).
+The **Haxe Interpreter** configuration has no build step: compiling and running are one step, and **Debug** adds
+`-debug` to it. See [Debugging with the Interpreter](Debugging-with-the-Interpreter).
 
 ## Breakpoints
 
@@ -87,8 +91,9 @@ under **Haxe Breakpoints**. The IDE's general breakpoint features are described 
   **no executable code at this line (stale build?)**. If the line does have code, the program is older than your
   source: rebuild it.
 - **Conditions.** A breakpoint with a **Condition** stops only when the condition is `true`. Write the condition in
-  Haxe. Conditions work with HashLink and both newer HXCPP debuggers, not with the interpreter or the legacy HXCPP
-  debugger.
+  Haxe. Conditions work with HashLink, both newer HXCPP debuggers and the interpreter, but not with the legacy HXCPP
+  debugger. In JavaScript the browser evaluates conditions as JavaScript; see
+  [Debugging JavaScript](Debugging-JavaScript).
 - **Logging and non-suspending breakpoints** are not supported by the HashLink, HXCPP and interpreter debuggers:
   every breakpoint suspends the program, and the logging options have no effect.
 - When a session starts, the console prints a `[debug]` line listing the line breakpoints it armed (not with the
@@ -136,7 +141,7 @@ The debuggers support the IDE's stepping actions: **Step Over**, **Step Into**, 
 
 - **Variables** shows the variables of the selected frame. Expand objects, arrays, maps, enums and anonymous
   structures to see their contents.
-- **Evaluate Expression**, **watches** and value tooltips on hover take Haxe expressions. You get code completion for
+- **Evaluate Expression**, watches and value tooltips on hover take Haxe expressions. You get code completion for
   the names visible at the current position. Select a variable and open **Evaluate Expression** to start from its
   path.
 - **Set Value** changes a variable while the program is stopped. Where it can be used differs per debugger; see the
@@ -153,8 +158,8 @@ The debuggers support the IDE's stepping actions: **Step Over**, **Step Into**, 
 
 By default, an object is labeled with its class name. Turn on **Render Objects with toString()** to label it with the
 result of its own `toString()` instead. The option is in **Settings | Build, Execution, Deployment | Debugger | Haxe**,
-and, while a session runs, in the debugger settings menu of the Debug tool window. Only the HXCPP (IntelliJ) debugger
-uses it at the moment; HashLink sessions show the option, but it has no effect there yet.
+and, while a session runs, in the debugger settings menu of the **Debug** tool window. Only the HXCPP (IntelliJ)
+debugger uses it at the moment; HashLink sessions do not offer it yet.
 
 > [!WARNING]
 > The debugger then runs your program's `toString()` every time it shows a value. That code can have side effects,

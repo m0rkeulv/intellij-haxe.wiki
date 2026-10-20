@@ -19,10 +19,10 @@ Code in inactive conditional-compilation branches and code samples in documentat
 ## Inspections
 
 All Haxe inspections are under **Haxe** in **Settings | Editor | Inspections**. There you can switch each one on or
-off, change its severity, and limit it to a scope, as for any IntelliJ IDEA inspection. All of them are on by default.
+off, change its severity and limit it to a scope, as for any IntelliJ IDEA inspection. All of them are on by default.
 
-The **Default severity** column shows what the settings page shows before you change anything. A few checks use a fixed
-highlighting for some findings, for example unbalanced `#if` and `#end` are always shown as errors.
+The **Default severity** column shows what the settings page shows before you change anything. A few checks use fixed
+highlighting for some findings; for example, unbalanced `#if` and `#end` are always shown as errors.
 
 ### Validity issues
 
@@ -52,7 +52,7 @@ highlighting for some findings, for example unbalanced `#if` and `#end` are alwa
 | Inspection | Default severity | Reports |
 |---|---|---|
 | **Assignment Type Compatibility** | Error | An assignment whose value does not fit the variable, rebinding a method that is not `dynamic`, and writes to `final` variables. Quick fixes wrap the value in a standard conversion where one exists. |
-| **Local Variable Initialization** | Error | An initializer whose type does not fit the declared type of a variable or field, `Void` used as a value, and `??` operands whose types do not unify. |
+| **Local Variable Initialization** | Error | An initializer whose type does not fit the declared type of a variable or field, `Void` used as a value and `??` operands whose types do not unify. |
 | **Incompatible Type Check** | Error | A type check `(expression : Type)` whose expression cannot unify with the type. |
 | **'Is' Operator Type Correctness** | Error | An `is` whose right side is not a plain type. Below language level 4.2, the stricter rules of Haxe 4.1 apply. The option **'Is' Operator compatibility for Haxe 4.1.x** applies them at every level. |
 | **Binary Operator Applicability** | Error | A binary operator the operand types do not support, and operators other than equality used on `Dynamic` values, which may fail at runtime on static targets. |
@@ -85,15 +85,27 @@ highlighting for some findings, for example unbalanced `#if` and `#end` are alwa
 | **Unused function** | Warning | A local function that is never called. |
 
 Fields and methods that carry compile-time metadata are not reported, because a macro may use them. With compiler
-diagnostics on, only metadata the compiler knows counts, so a misspelled metadata name no longer hides a finding; the
-unused checks then also count the uses the compiler finds in macro-generated code. To keep a field or method that
-looks unused, add `@:keep`; the quick fix **Add @:keep metadata to '*name*'** does that for you.
+diagnostics on, only metadata the compiler knows counts, so a misspelled metadata name does not hide a finding; the
+unused checks then also count the uses the compiler finds in macro-generated code. With Haxe 3, which does not list
+the metadata it knows, any metadata still counts. To keep a field or method that looks unused, add `@:keep`; the
+quick fix **Add @:keep metadata to '*name*'** does that for you.
 
 ### Code maturity
 
 | Inspection | Default severity | Reports |
 |---|---|---|
 | **Deprecated symbol** | Warning | Uses of fields, methods, classes and other symbols marked `@:deprecated`. |
+
+### Build files
+
+These inspections check hxml files and the XML files the plugin recognizes as Lime, OpenFL or NME project files (see
+[Build Files](Build-Files#supported-build-files)).
+
+| Inspection | Default severity | Reports |
+|---|---|---|
+| **Define name with a dash** | Warning | A `-D` define in an hxml file, or a `<haxedef>` or `<define>` in a project file, whose name contains a dash. The compiler registers it with underscores, so `#if` only finds that spelling. The quick fix **Replace with '*name*'** rewrites the name; for a Lime `<define>` it also renames the uses in `if`, `unless` and `${...}`. |
+| **Library not installed** | Warning | A `-lib` line or `<haxelib name>` whose library haxelib has not installed, or not in the pinned version. The quick fix **Install '*name*' Using Haxelib** installs it. See [Libraries and Haxelib](Libraries-and-Haxelib#missing-libraries). |
+| **Include file not found** | Warning | An `<include path>` (or `<include name>`) of a project file that names nothing on disk, or a folder without an `include.lime`, `include.nmml` or `include.xml`. Paths with `${...}` and `<include haxelib>` are not checked. |
 
 ### Other groups
 
@@ -113,7 +125,7 @@ off one by one. They include:
 - the wrong number of type parameters,
 - rules for abstract classes and methods, constructors, `super` calls and `__init__`,
 - calls with the wrong number or types of arguments, or calls on values that are not functions,
-- access to private fields, and static access to instance fields or the other way round,
+- access to private fields, and static access to instance fields or the other way around,
 - a missing `return`, or a return value that does not fit the return type,
 - more than one `package` statement,
 - conditions in `#if` that the compiler would reject (see
@@ -159,8 +171,8 @@ enum abstract Mode(Int) {
 ## Compiler diagnostics
 
 > [!NOTE]
-> **Beta.** Compiler diagnostics work and are supported, but may still change. They need Haxe 4.3.5 or later and the
-> [compilation server](Compilation-Server).
+> **Beta.** Compiler diagnostics work and are supported, but may still change. They need Haxe 4.3.5 or later, or
+> Haxe 3.4.7, and the [compilation server](Compilation-Server).
 
 With compiler diagnostics, the Haxe compiler checks the file you edit and the editor shows what it reports. Because it
 is the real compiler, it also sees code that macros generate, which the plugin's own analysis cannot.
@@ -168,10 +180,10 @@ is the real compiler, it also sees code that macros generate, which the plugin's
 ### Turning compiler diagnostics on
 
 1. Open **Settings | Build, Execution, Deployment | Compiler | Haxe Compiler**.
-2. Select **Use compiler diagnostics (experimental)**.
+2. Select **Use compiler diagnostics (beta)**.
 3. Set the options below it and click **OK**.
 
-The options apply only while **Use compiler diagnostics (experimental)** is selected:
+The options apply only while **Use compiler diagnostics (beta)** is selected:
 
 | Option | Default | What it does |
 |---|---|---|
@@ -188,6 +200,8 @@ The compiler also needs a build it can compile: see
 - Problems are highlighted with the compiler's severity: errors, warnings, and weak warnings for hints. Deprecated
   code is struck through, unresolved names are shown like unknown symbols, and unused imports and code are grayed
   out.
+- Each file is checked by the build it is analyzed under, its [resolve context](Resolve-Context). A Node.js program's
+  main class, for example, is checked as the Node.js build compiles it, whichever build file is active.
 - Unsaved changes are checked too. While a file has a syntax error, the compiler is not asked; the parser's error
   marks show the problem.
 - Files with compiler errors are marked as problem files in the **Project** view and in the editor tabs. This also

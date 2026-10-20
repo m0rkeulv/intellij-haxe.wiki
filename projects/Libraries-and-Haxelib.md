@@ -2,29 +2,33 @@ Haxe libraries are installed and managed by [haxelib](https://lib.haxe.org/docum
 libraries a project uses: `-lib` lines in an hxml file, `<haxelib>` elements in a Lime, OpenFL or NME project file. The
 plugin reads that list, asks haxelib where each library lives and adds the libraries to the project, so completion,
 navigation and inspections work across library code. This page explains how that works, how to install missing
-libraries, how to use the Haxelib Explorer, and how git pins, local repositories and dev libraries fit in.
+libraries, how to use the Haxelib Explorer and the project diagram, and how git pins, local repositories and dev
+libraries fit in.
 
 ## How build-file libraries become IDE libraries
 
-For every module, the plugin collects the libraries of one build file:
+For every module, the plugin collects the libraries of all its build files. Each source file is analyzed under its own
+build (see [Resolve Context](Resolve-Context)), so every build's libraries must be there. The libraries of the
+module's [tests build files](Build-Files#tests-build-files) are added as well, because the module's source folders
+also hold the test sources.
 
-1. The [active build file](Build-Files#the-active-build-file), when it belongs to the module.
-2. Otherwise, the build file of the module's [build command](Building-and-Running#the-build-command).
-3. Otherwise, all build files of the module together.
+As a result, code can resolve against a library that only another build of the same module uses. The
+[compiler diagnostics](Diagnostics-and-Inspections) still report such code, since the compiler sees only the file's own
+build.
 
-The libraries of the module's [tests build files](Build-Files#tests-build-files) are always added as well, because the
-module's source folders also hold the test sources.
-
-For each library, the plugin runs `haxelib path` with the module's Haxe SDK. The output also lists every library that
-library depends on. Each library in that output becomes one entry under **External Libraries** in the **Project** view.
+For each library, the plugin runs `haxelib path` with the module's Haxe SDK, in the folder the declaring build
+compiles in (see [Which haxelib the plugin uses](#which-haxelib-the-plugin-uses)). The output also lists every library
+that library depends on. Each library in that output becomes one entry under **External Libraries** in the **Project**
+view. The output's `-D mylib=1.2.0` lines also define `mylib` for `#if`, as they do for the compiler, and so do the
+`-D` lines of a library's `extraParams.hxml`; see [Conditional Compilation](Conditional-Compilation).
 
 Some details depend on the build file:
 
 | Build file | Which libraries count |
 |---|---|
 | hxml | The `-lib` lines, including those in referenced hxml files. For a file with several `--next` sections, only the [selected section](Targets-and-Sections) counts. |
-| Lime or OpenFL | The project is evaluated for the [selected target](Targets-and-Sections), so a `<haxelib>` with an `if` or `unless` condition only counts when the condition holds. |
-| NME | The `<haxelib>` elements. |
+| Lime or OpenFL | The project is evaluated for the [selected target](Targets-and-Sections), so a `<haxelib>` with an `if` or `unless` condition only counts when the condition holds. An `optional="true"` library that is not installed is left out. A `<haxelib path>` pointing at a local folder adds that folder and is still listed by name. |
+| NME | The project is evaluated with `nme prepare` for the selected target, so conditions apply and libraries that other libraries pull in count too. |
 | HXP | Modules with `.hxp` files also get the `hxp` and `lime` libraries, so the build scripts themselves get completion. |
 
 A library pinned to a release version, such as `-lib mylib:1.2.0` or `<haxelib name="mylib" version="1.2.0" />`, is
@@ -44,35 +48,52 @@ External Libraries
 The plugin only manages entries whose names start with `haxelib: `. Libraries you add to a module yourself keep their
 own names and are left alone.
 
+A build file's class path folder that belongs to no module, such as `-cp ../shared/src`, is listed as
+**Classpath *path***. See [Class paths outside the module](Build-Files#class-paths-outside-the-module).
+
 ### When the list is refreshed
 
-The library list is saved with the project. The plugin resolves it again when:
+The library list is saved with the project, but what the plugin derives from it is not: the library defines for `#if`,
+the libraries each library requires (the rows below it in the **Haxe** tool window, the
+[project diagram](#the-project-diagram) and which builds a library file is analyzed under) and the
+[class paths outside the module](Build-Files#class-paths-outside-the-module). The plugin resolves the list again
+when:
 
-- you open the project for the first time, or trust a project that was not trusted;
+- you open a trusted project, or trust a project that was not trusted;
 - you click **Reload Haxe Project** in the toolbar of the **Haxe** tool window, or the IDE reloads the project after a
   build file changed (see [Build Files](Build-Files#when-a-build-file-changes));
-- you change a module's SDK (in its **IDE environment** node, in **Configure Environment…**, or from the SDK banner in
-  the editor), or the default **Haxe SDK:** under **Settings | Build, Execution, Deployment | Build Tools | Haxe**; the
-  libraries are then looked up with the new SDK's haxelib;
+- you change a module's SDK (in its **IDE environment** node or from the SDK banner in the editor), or the default
+  **Haxe SDK:** under **Settings | Build, Execution, Deployment | Build Tools | Haxe**; the libraries are then looked
+  up with the new SDK's haxelib;
 - you choose **Set as Active Build File**, **Mark as Tests Build File**, **Unmark as Tests Build File** or **Reload**
   on a build file;
+- you select another target or section, or change the build file of the **Build command**;
 - you install, remove or switch libraries from the **Haxe** tool window or the Haxelib Explorer.
 
 > [!TIP]
-> If **External Libraries** looks out of date, for example after you ran haxelib in a terminal or selected another
-> target or section, click **Reload Haxe Project**.
+> If **External Libraries** looks out of date, for example after you ran haxelib in a terminal, click
+> **Reload Haxe Project**.
 
 ## Which haxelib the plugin uses
 
-The plugin runs haxelib in several places. They do not all pick the executable the same way:
+The plugin finds haxelib the same way everywhere, for a given Haxe SDK:
 
-| What | haxelib executable | Runs in |
+1. **Haxelib executable:** under **Settings | Build, Execution, Deployment | Build Tools | Haxe**, when set.
+2. Otherwise the **Haxelib executable:** configured on the Haxe SDK.
+3. Otherwise the `haxelib` in the SDK's folder.
+4. Otherwise `haxelib` from the `PATH`.
+
+Which SDK, and the folder haxelib runs in, depend on what the plugin does:
+
+| What | Haxe SDK | Runs in |
 |---|---|---|
-| Resolving **External Libraries** | The one configured on the module's Haxe SDK (**Haxelib executable:** in the SDK settings) | The project folder |
-| Marking libraries as missing in the **Haxe** tool window | The one configured on the project's default Haxe SDK | The project folder |
-| Browsing in the Haxelib Explorer | The one configured on the Haxe SDK of the first module that has one | That module's folder |
-| Installing from the **Haxe** tool window or the Haxelib Explorer | **Haxelib executable:** under **Build Tools \| Haxe** when set, otherwise the `haxelib` in the default Haxe SDK's folder, otherwise `haxelib` from the `PATH` | The project folder |
-| The built-in actions of Lime, OpenFL, NME and HXP files, and [tools](Tools) | **Haxelib executable:** under **Build Tools \| Haxe** when set, otherwise the `haxelib` in the module SDK's folder, otherwise `haxelib` from the `PATH` | The build file's or module's folder |
+| Resolving **External Libraries** | The module's | The folder the build compiles in: an hxml file's [working directory](Build-Files#working-directory-of-an-hxml-file), the folder of any other build file |
+| Marking libraries as missing in the **Haxe** tool window and in build files | The project's default | The project folder |
+| Installing from the **Haxe** tool window or the Haxelib Explorer | The project's default | The project folder |
+| The built-in actions of Lime, OpenFL, NME and HXP files, and [tools](Tools) | The module's | The build file's or module's folder |
+
+Browsing in the Haxelib Explorer is the exception: it uses the **Haxelib executable:** configured on the Haxe SDK of
+the first module that has one (or `haxelib` from the `PATH`), in that module's folder.
 
 The module's Haxe SDK is the one in its **IDE environment** node, or the project default from **Build Tools | Haxe**.
 See [Installation](Installation) for setting up the SDK.
@@ -87,15 +108,21 @@ See [Installation](Installation) for setting up the SDK.
 In the **Haxe** tool window, every build file has a **Libraries** group listing the libraries it uses. For an hxml
 file these are the libraries it declares; for a Lime or OpenFL file the list also includes the libraries other
 libraries pull in. Each row shows the library name and a version: the pinned one, or otherwise haxelib's current
-version.
+version. Below a library are the libraries its `haxelib.json` requires, as the last library sync found them; their
+tooltip names the library that pulls them in (**Pulled in by *name***).
 
 A library that is not installed is shown in red:
 
 - **(missing)**: no version of the library is installed.
 - **(version not installed)**: the library is installed, but not the version the build file pins.
 
-To install a single library, right-click its red row and choose **Install '*name*' Using Haxelib**. To install every
-missing library of a build file:
+The build file marks the same libraries where they are declared, on the `-lib` line or the `<haxelib>` name:
+**Library '*name*' is not installed**, or **Version *version* of '*name*' is not installed**. Press Alt+Enter there and
+choose **Install '*name*' Using Haxelib** to install it. The marks appear once the plugin has asked haxelib, shortly
+after the project opens, and go away when the library is installed.
+
+To install a single library from the tool window, right-click its red row and choose **Install '*name*' Using
+Haxelib**. To install every missing library of a build file:
 
 1. Right-click the build file's **Libraries** group (or any red library in it).
 2. Choose **Install All Missing Libraries**.
@@ -133,7 +160,7 @@ The plugin understands this form:
 ## The Haxelib Explorer
 
 The Haxelib Explorer lets you browse the haxelib catalog, see which libraries and versions are installed, read their
-documentation, and install or remove them.
+documentation and install or remove them.
 
 Open it in one of these ways:
 
@@ -148,7 +175,7 @@ The explorer works through the haxelib of the first module that has a Haxe SDK. 
 
 The left side holds a search field and the library tree. Installed libraries come first. Each library shows its
 current version; the version is orange when a newer release exists. Expand a library to see its versions: installed
-versions have a check mark, the current one is bold, and releases show their date and release note. A git checkout
+versions have a check mark, the current one is bold and releases show their date and release note. A git checkout
 shows the branch and commit it is on.
 
 A strip of toggle buttons next to the tree filters the list. The first four choose which kinds of versions are shown
@@ -198,6 +225,32 @@ with an optional branch, tag or commit.
 
 After each change, the explorer refreshes and **External Libraries** is resolved again.
 
+## The project diagram
+
+The project diagram draws a build file's libraries and how they depend on each other. It needs an IntelliJ IDEA
+Ultimate subscription (it is built on the **Diagrams** plugin). In the **Haxe** tool window, right-click a build file
+or one of its libraries and choose **Show Project Diagram**.
+
+The diagram shows:
+
+- the build file, with dashed arrows to the hxml files it includes;
+- an arrow from each file to the libraries its own lines declare, labelled with the pinned version;
+- an arrow from each library to the libraries its `haxelib.json` requires, labelled with the required version when one
+  is pinned;
+- a dashed arrow from a library to its `extraParams.hxml`, whose lines haxelib adds to every build using the library;
+- for a Lime, OpenFL or NME build, a dashed arrow from a library to its include file (such as `include.xml`), which
+  points on to the libraries it brings in.
+
+Each box lists its compiler defines: the ones a file declares, a library's version define (`-D mylib=1.2.0`) and the
+defines of its `extraParams.hxml`, and for an include file the defines the build takes from it. The **Defines** toggle in
+the diagram's toolbar shows or hides them. A library the last library sync did not resolve has a warning icon, and its
+tooltip says so.
+
+To open the file behind a box, select it and press F4 (**Jump to Source**): a build or include file opens itself, a
+library its `haxelib.json`, or its folder in the **Project** view when it has none.
+
+The diagram follows the library list: while it is open, it refreshes after every library sync.
+
 ## Local repositories and dev libraries
 
 ### Project-local repository
@@ -209,8 +262,9 @@ new-project wizard can create one for you (**Haxelib repository:** **Local (.hax
 folder and its parent folders. See the [haxelib documentation](https://lib.haxe.org/documentation/using-haxelib/) for
 the commands.
 
-The plugin resolves and installs libraries from the project folder. Put the `.haxelib` folder in the project's root
-folder, and the library lookup, the installs from the IDE and your builds all use it.
+The plugin looks each library up from the folder its build compiles in, so it finds the same `.haxelib` folder as
+the build does. Installs from the IDE and the missing-library marks run in the project folder: put the `.haxelib` folder
+in the project's root folder, and the library lookup, the installs from the IDE and your builds all use it.
 
 > [!TIP]
 > The wizard excludes the `.haxelib` folder from the module, so the installed libraries are not treated as part of your
