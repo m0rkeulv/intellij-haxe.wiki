@@ -17,10 +17,7 @@ The plugin is called **Haxe Toolkit Support**. You can install it from the JetBr
 on the GitHub releases page.
 
 > [!NOTE]
-> While 2.0 is in beta, its builds are published as pre-releases on the
-> [GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases). The Marketplace offers the latest
-> stable release, which is currently 1.9.0. To use 2.0 during the beta, install it from a GitHub release. Check the
-> version number before you install; this wiki documents 2.0 and newer only.
+> This wiki documents version 2.0 and newer.
 
 ### From the JetBrains Marketplace
 
@@ -34,13 +31,13 @@ The plugin's Marketplace page is <https://plugins.jetbrains.com/plugin/6873>.
 ### From a GitHub release
 
 1. Open the [GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases) and pick a release.
-   Beta builds are marked **Pre-release**.
+   Test builds published ahead of a release are marked **Pre-release**.
 2. Under **Assets**, download the plugin zip:
 
    | Release kind | File name |
    |---|---|
-   | Stable release | `intellij-haxe-<IDE version>.zip`, for example `intellij-haxe-2026.2.zip` |
-   | Beta build (pre-release) | `intellij-haxe-<IDE version>-beta.zip`, for example `intellij-haxe-2026.2-beta.zip` |
+   | Release | `intellij-haxe-<IDE version>.zip`, for example `intellij-haxe-2026.2.zip` |
+   | Pre-release | `intellij-haxe-<IDE version>-beta.zip`, for example `intellij-haxe-2026.2-beta.zip` |
 
    The number in the file name is the IntelliJ IDEA version the build was made with. If a release lists more than
    one zip, pick the one that matches your IDE version. Do not unpack the zip.

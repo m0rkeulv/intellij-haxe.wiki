@@ -3,11 +3,9 @@ development loop: writing code with completion and refactoring, building for any
 testing and profiling.
 
 > [!NOTE]
-> **Version 2.0 is in beta.**
->
-> It changes how projects are configured: settings now live in the **Haxe** tool window
-> and in your build files, instead of in **Project Structure**. Projects set up with 1.x need a one-way migration,
-> so back them up first. See [Migrating from 1.x](Migrating-from-1.x).
+> **Version 2.0 changes how projects are configured.** Settings now live in the **Haxe** tool window and in your
+> build files, instead of in **Project Structure**. Projects set up with 1.x need a one-way migration, so back them
+> up first. See [Migrating from 1.x](Migrating-from-1.x).
 
 > [!IMPORTANT]
 > This wiki documents version 2.0 and newer. There is no documentation for version 1.x.
@@ -41,9 +39,7 @@ Coming from version 1.x? Start with [Migrating from 1.x](Migrating-from-1.x).
   diagnostics need Haxe 4.3.5 or later, or Haxe 3.4.7. See [Supported Versions](Supported-Versions).
 
 The plugin is available on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/6873) and on the
-[GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases). During the 2.0 beta, the Marketplace
-still offers 1.x: install 2.0 from a GitHub pre-release with **Install Plugin from Disk**. See
-[Installation](Installation).
+[GitHub releases page](https://github.com/HaxeFoundation/intellij-haxe/releases). See [Installation](Installation).
 
 ## Labels used in this wiki
 
