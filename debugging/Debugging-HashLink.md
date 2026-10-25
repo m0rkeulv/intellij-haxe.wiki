@@ -99,10 +99,12 @@ Graphical programs, such as games built with Heaps or SDL, open their window as 
 - **Changing an argument may not affect the current line.** When you change a function argument with Set Value, code
   later in the function sees the new value, but the current line may still use the old one. The console shows a note
   when this can happen. To be sure, change the value in the calling function before the call.
-- **The compiler can optimize code away, even in debug builds.** A loop over a constant range such as
+- **The compiler can optimize code away, even in debug builds.** A `switch` on a known value keeps only the matching
+  branch, so a breakpoint on its `switch` or `case` line is shown as invalid. A loop over a constant range such as
   `for (i in 0...3)` may be unrolled, so a breakpoint in it stops less often than expected. A local variable whose
   value the compiler can fold into the code that uses it, for example one that is only read in an `if` condition,
-  may not exist in the compiled program and then does not appear in **Variables**.
+  may not exist in the compiled program and then does not appear in **Variables**. See
+  [Code the compiler optimized away](Debugging-Overview#code-the-compiler-optimized-away).
 
 ### Older Haxe versions
 

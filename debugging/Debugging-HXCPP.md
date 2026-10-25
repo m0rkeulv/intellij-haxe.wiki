@@ -152,7 +152,9 @@ Compared with the IntelliJ configuration, this one has these limits:
 - **Set Value** and assignments in **Evaluate Expression** work only for variables of the top frame.
 - Breakpoints are matched by the full path of the source file. A program compiled from another folder (a moved
   project, a build machine) does not stop at your breakpoints. Rebuild it locally.
-- Breakpoint lines are not checked; a breakpoint on a line without code simply never stops.
+- Breakpoint lines are not checked; a breakpoint on a line without code simply never stops. That includes lines whose
+  code the compiler optimized away; see
+  [Code the compiler optimized away](Debugging-Overview#code-the-compiler-optimized-away).
 - Exception breakpoints cannot be configured. Uncaught exceptions always stop the program at the `throw`; this first
   stop looks like a pause. Resuming then reports the exception, or the program ends with its error.
 - No **Smart Step Into**, and no **Render Objects with toString()**: objects are always shown through `Std.string()`.

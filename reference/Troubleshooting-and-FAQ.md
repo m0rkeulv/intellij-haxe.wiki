@@ -76,7 +76,7 @@ version, the IDE version, your Haxe version and, if you can, a small project tha
 
 | What you see | Why | What to do |
 |---|---|---|
-| A breakpoint is shown as invalid | The program was built from older sources. | Rebuild. See [Debugging Overview](Debugging-Overview#if-the-debugger-does-not-stop). |
+| A breakpoint is shown as invalid | The program was built from older sources, or the compiler optimized the line's code away, for example a `switch` on a known value. | Rebuild if the code changed. Otherwise put the breakpoint inside the code that runs, or add `@:analyzer(ignore)` to the function while you debug. See [Debugging Overview](Debugging-Overview#code-the-compiler-optimized-away). |
 | A breakpoint never stops, and the console's `[debug]` line says `outside this build's classpaths, not armed` | The file is not part of the build the configuration launches. | Use the configuration and build file that include the file. See [Debugging Overview](Debugging-Overview#if-the-debugger-does-not-stop). |
 | **HashLink executable not found. ...** | The plugin finds `hl` through the **HashLink executable:** field under **Build Tools \| Haxe**, the Haxe SDK's **HashLink executable:** field, the `HASHLINK_BIN`, `HASHLINK` or `HASHLINKPATH` environment variables, or the `PATH`. A path set under **Build Tools \| Haxe** must exist, because nothing else is tried then. | Set or correct one of these. See [Debugging HashLink](Debugging-HashLink#requirements). |
 | HashLink on Linux cannot attach to the program | The distribution only lets a process debug processes it started itself. | Run `sudo sysctl kernel.yama.ptrace_scope=0`. See [Debugging HashLink](Debugging-HashLink#platform-notes). |

@@ -105,8 +105,9 @@ under **Haxe Breakpoints**. The IDE's general breakpoint features are described 
 
 - **Rejected lines.** The HashLink and HXCPP (IntelliJ) debuggers check each breakpoint against the compiled program.
   A breakpoint on a line without code is shown as invalid, with the message
-  **no executable code at this line (stale build?)**. If the line does have code, the program is older than your
-  source: rebuild it.
+  **no executable code at this line (stale build?)**. If the line does have code, either the program is older than
+  your source, and rebuilding helps, or the compiler optimized the line's code away; see
+  [Code the compiler optimized away](#code-the-compiler-optimized-away).
 - **Conditions.** A breakpoint with a **Condition** stops only when the condition is `true`. Write the condition in
   Haxe. Conditions work with HashLink, both newer HXCPP debuggers and the interpreter, but not with the legacy HXCPP
   debugger. In JavaScript the browser evaluates conditions as JavaScript; see
@@ -185,8 +186,29 @@ debugger uses it at the moment; HashLink sessions do not offer it yet.
 
 ## If the debugger does not stop
 
-- **The breakpoint is shown as invalid.** Rebuild; the program does not match the source.
+- **The breakpoint is shown as invalid.** If you changed the code since the last build, rebuild. If the line is
+  unchanged, the compiler probably removed its code; see
+  [Code the compiler optimized away](#code-the-compiler-optimized-away).
 - **The breakpoint looks fine but never stops.** Look at the `[debug]` line at the top of the console. A file reported
   as `outside this build's classpaths, not armed` is not part of the build the configuration launches.
 - **The program exits before the debugger attaches.** The console says why and suggests what to check, usually a
   missing debug build. Rebuild with **Debug**, or check the debug flags of your build file.
+
+### Code the compiler optimized away
+
+The compiler simplifies code whose outcome it can work out while compiling, also in debug builds (`-debug`) and with
+`--no-opt`. A breakpoint on such a line is shown as invalid, or never stops with a debugger that does not check
+breakpoint lines:
+
+- **A `switch` on a known value** keeps only the matching branch. In `switch (Quality.MEDIUM)`, where `MEDIUM` is an
+  `enum abstract` value, the `switch` and `case` lines have no code left; only the body of the matching `case` does.
+- **A loop over a small constant range**, such as `for (i in 0...3)`, is unrolled, so a breakpoint in it may stop
+  less often than expected.
+- **A local variable** whose value the compiler folds into the code that uses it may not exist in the compiled
+  program, and then does not appear in **Variables**.
+
+To keep a function's code as you wrote it while you debug, add `@:analyzer(ignore)` to the function or its class. It
+turns off the compiler's analyzer, which removes the unused `switch` branches, for that code only; remove it again
+when you are done. Switching on a local variable (`var quality = Quality.MEDIUM; switch (quality)`) also keeps the
+`switch`. Loop unrolling does not depend on the analyzer and cannot be turned off: put the breakpoint inside a
+function the loop calls.
