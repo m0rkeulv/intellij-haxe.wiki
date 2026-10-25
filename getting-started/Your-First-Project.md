@@ -154,8 +154,12 @@ When the project opens, the plugin does this for you:
   view. The plugin resolves them each time it opens a trusted project; an untrusted project waits until you trust it.
   See [Libraries and Haxelib](Libraries-and-Haxelib).
 
-When you later edit a build file, a reload button appears in the editor. Click it, or click **Reload Haxe Project**
-in the tool window's toolbar, to pick up the change.
+When you later edit a build file, a **Sync Haxe Changes** button appears in the top-right corner of the editor. Click
+it, or click **Reload Haxe Project** in the tool window's toolbar, to pick up the change.
+
+![The Sync Haxe Changes button in the editor's top-right corner, with its tooltip](images/cropped/sync-haxe-changes.png)
+
+<sub>The **Sync Haxe Changes** button after an edit to a project file</sub>
 
 ### What you may need to set yourself
 
@@ -248,6 +252,10 @@ in a **Haxe Build** tab of the **Run** tool window.
 For an interpreter build, **Actions** also has a **Run** row. Double-click it to run the program as a
 **Haxe Interpreter** configuration, or right-click it and choose **Debug**. See
 [Debugging with the Interpreter](Debugging-with-the-Interpreter).
+
+![The sample project in IntelliJ IDEA: Main.hx and build.hxml in the editor, the Haxe tool window and the program's output in the Run tool window](images/cropped/first-program.png)
+
+<sub>The sample project after a run, with its output in the **Run** tool window</sub>
 
 ### Build a program and run its output
 
