@@ -50,10 +50,6 @@ The **Haxe Template** entry offers these templates:
 
 </details>
 
-The **Output:** field follows the target you pick until you edit it; **Eval (interpreter)** writes no output, so it
-has no **Output:** field. For Lime, OpenFL and NME, the **Target:** list comes from **Settings | Languages & Frameworks | Haxe | Frameworks**; see
-[Targets and Sections](Targets-and-Sections).
-
 <details>
 <summary>The targets the Lime and OpenFL templates offer by default</summary>
 
@@ -101,6 +97,10 @@ has no **Output:** field. For Lime, OpenFL and NME, the **Target:** list comes f
 
 </details>
 
+The **Output:** field follows the target you pick until you edit it; **Eval (interpreter)** writes no output, so it
+has no **Output:** field. For Lime, OpenFL and NME, the **Target:** list comes from
+**Settings | Languages & Frameworks | Haxe | Frameworks**; see [Targets and Sections](Targets-and-Sections).
+
 Every template also has a **Haxelib repository:** field:
 
 - **Global**: libraries come from your haxelib repository, as set up in [Installation](Installation#set-up-haxelib).
@@ -118,6 +118,10 @@ in the **Haxe** tool window: right-click the build file's **Libraries** node and
 > [!TIP]
 > The files the templates create come from editable file templates. Change them under
 > **Settings | Editor | File and Code Templates**, on the **Other** tab, in the **Haxe project** group.
+
+![The Other tab of File and Code Templates with the Haxe project group and the text of the Lime project template](images/cropped/project-file-templates.png)
+
+<sub>The **Haxe project** group on the **Other** tab; select a template to edit its text on the right</sub>
 
 ## Open an existing project
 
