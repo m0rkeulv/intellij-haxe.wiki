@@ -109,6 +109,10 @@ Next to the standard views, the **Haxe Profiler** tab shows the run on a time ax
 A toolbar on the left side holds the zoom and view actions, and a details panel on the right explains what you
 selected.
 
+The tab with the thread selector (1), the overview strip (2), the lanes (3), the call chart (4), the toolbar (5) and the details panel (6):
+
+![The Haxe Profiler tab with its thread selector, overview strip, lanes, call chart, toolbar and details panel](images/cropped/haxe-profiler-tab.png)
+
 Working with the chart:
 
 | To | Do this |
@@ -150,6 +154,10 @@ Each profiler page has a table that says which lane gets its data from where.
 While a Haxe profiling result is open, the editor shows the measured time per function in the gutter of your `.hx`
 files, in red when a function takes 5% or more of the run. Hover a value for the details. To hide or show the hints,
 right-click the gutter and choose **Hide Performance Hints** or **Show Performance Hints**.
+
+A hint in the gutter, with its details on hover:
+
+![A performance hint of 2.6 in the editor gutter, with a tooltip giving the share of the run](images/cropped/performance-hint.png)
 
 ## What each profiler records
 

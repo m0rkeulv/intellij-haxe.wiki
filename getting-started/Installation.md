@@ -26,6 +26,10 @@ on the GitHub releases page.
 3. Search for `Haxe` and click **Install** next to **Haxe Toolkit Support**.
 4. Restart the IDE if it asks you to.
 
+Once installed, the plugin is listed on the **Installed** tab:
+
+![The Plugins settings page with Haxe Toolkit Support installed](images/cropped/plugin-installed.png)
+
 The plugin's Marketplace page is <https://plugins.jetbrains.com/plugin/6873>.
 
 ### From a GitHub release

@@ -15,6 +15,10 @@ plugin adds two entries to it:
 Both entries have a **Haxe SDK:** field. Pick a registered Haxe SDK, or add one from the field's drop-down list. The
 SDK you pick becomes the project default.
 
+The two entries in the **New Project** dialog:
+
+![The New Project dialog with the Haxe and Haxe Template entries](images/cropped/new-project-dialog.png)
+
 ### The templates of Haxe Template
 
 | Template | Fields | Files it creates |

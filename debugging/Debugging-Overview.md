@@ -19,6 +19,23 @@ Flash and AIR, see their own pages.
 
 Other targets, such as Neko, can be run but not debugged.
 
+The debuggers reach your program in different ways, which is why their requirements differ:
+
+```mermaid
+flowchart LR
+    ide["IntelliJ IDEA<br/>debugger"]
+    hld["HashLink debugger,<br/>ships with the plugin"] -->|attaches to| hlp["Your program<br/>on the HashLink VM"]
+    cpp["Your C++ program, with the<br/>debug server library compiled in"]
+    adapter["Debug adapter<br/>on Node.js"] --> js["Browser or Node.js<br/>running your JavaScript"]
+    haxe["The haxe compiler (eval),<br/>running your program or macros"]
+    flex["Flash/Flex plugin and fdb<br/>(IntelliJ IDEA Ultimate)"] --> player["Flash Player<br/>or adl"]
+    ide <--> hld
+    ide <-->|"the program connects"| cpp
+    ide <--> adapter
+    ide <--> haxe
+    ide <--> flex
+```
+
 All these configurations live under the **Haxe** group in **Run | Edit Configurations…**. See
 [Run Configurations](Run-Configurations) for every configuration type and its fields.
 

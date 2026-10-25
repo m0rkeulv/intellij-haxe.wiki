@@ -40,6 +40,20 @@ configuration, without editing the build file. The overrides are saved with the 
 > [!IMPORTANT]
 > Define overrides are never added to build commands. Building, running and testing use only your build files.
 
+```mermaid
+flowchart LR
+    build["Build file"]
+    overrides["IDE Overrides<br/>of the build file"]
+    runs["Builds, Build and run,<br/>test runs"]
+    editor["Editor analysis:<br/>conditional branches, resolve"]
+    compiler["Compiler-backed features:<br/>diagnostics, completion"]
+    build --> runs
+    build --> editor
+    build --> compiler
+    overrides --> editor
+    overrides --> compiler
+```
+
 Overrides apply in two places:
 
 - **The editor's own analysis**, such as `#if` evaluation, highlighting and resolve, uses the overrides of the build

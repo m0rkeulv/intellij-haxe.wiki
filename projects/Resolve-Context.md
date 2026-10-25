@@ -21,6 +21,23 @@ compiler diagnostics still report such code, since the compiler sees only the fi
 
 ## How the build file is chosen
 
+The whole order at a glance; the list below explains each step.
+
+```mermaid
+flowchart TD
+    start(["A Haxe file"]) --> pinned("Pinned?")
+    pinned -->|yes| usePin["The pinned build file,<br/>while it contains the file"]
+    pinned -->|no| followed("Opened from<br/>another file?")
+    followed -->|yes| useFollowed["The build file of the file it was<br/>opened from, if that build reaches<br/>this file as closely as any other"]
+    followed -->|no| owned("In a class path<br/>of a build file?")
+    owned -->|yes| closest["The build files with the<br/>closest class-path folder"]
+    owned -->|no| library("In a library or the<br/>standard library?")
+    library -->|yes| reach["The build files that use the library;<br/>every build for the standard library"]
+    library -->|no| fallback["The module's default build"]
+    closest --> pick["If several, the first that applies:<br/>1. the build whose -main is this file<br/>2. the active build file<br/>3. the Build command's build file<br/>4. the first in the Haxe tool window"]
+    reach --> pick
+```
+
 1. **The build files that contain the file.** A build file contains a source file when one of its class paths is a
    folder above the file: `-cp` in hxml, `<source>` and `<classpath>` in Lime, OpenFL and NME files. An hxml file's
    own working directory counts as a class path too, as it does for the compiler. Of these, the build files with the
@@ -59,6 +76,10 @@ Hover over the widget to see why the build file was chosen:
 
 When several build files contain a file, click the widget. The **Resolve Context** popup lists every build file that
 contains the file, the current one checked, each with its selected target or section.
+
+The widget and its popup for a file that two project files contain:
+
+![The Context widget in the status bar and the Resolve Context popup listing two build files](images/cropped/resolve-context-widget.png)
 
 - **Pick a build file** to pin the file to it. The widget shows a pin icon. The file is read again at once, so `#if`
   branches and compiler diagnostics follow the new build.

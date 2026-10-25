@@ -39,6 +39,21 @@ your machine and stop when you close the project.
 
 ### Where editor requests go
 
+```mermaid
+flowchart LR
+    subgraph ide["IntelliJ IDEA"]
+        builds["Builds, and custom actions<br/>that use ${serverPort}"]
+        editor["Editor features: diagnostics,<br/>completion, navigation, type hints"]
+    end
+    subgraph sdk["For each Haxe SDK"]
+        server[("Compilation server<br/>cache shared with builds")]
+        display[("Display process<br/>cache of its own")]
+    end
+    builds -->|"haxe --connect"| server
+    editor -->|"default connection mode"| display
+    editor -.->|"other connection mode"| server
+```
+
 Builds always use the compilation server. How the editor features reach the compiler is set in
 **Settings | Build, Execution, Deployment | Compiler | Haxe Compiler**, once for Haxe 4 and later and once for Haxe 3.
 Each value applies to every SDK of those versions:
@@ -120,6 +135,13 @@ its SDK's shared one: in the **Haxe** tool window, click the value of the module
 then go to that server, which has a cache of its own; with a [display process](#where-editor-requests-go) connection
 mode the module gets a display process of its own as well. The **Haxe Compilation Server** tool window shows the
 instance as a tab named after the SDK and the module.
+
+```mermaid
+flowchart LR
+    a["Module A<br/>Server instance: shared"] --> shared[("The compilation server<br/>of the SDK")]
+    b["Module B<br/>Server instance: shared"] --> shared
+    c["Module C<br/>Server instance: dedicated"] --> own[("A compilation server<br/>for module C only")]
+```
 
 Picking **shared** again stops the dedicated server and removes its tab.
 
@@ -218,6 +240,10 @@ The **Haxe Compilation Server** tool window shows one tab for each server, named
   shows how much memory the server's cache uses; a Haxe 3 server prints its report to the console instead,
 - a toolbar with **Start Compilation Server**, **Restart Compilation Server** and **Stop Compilation Server**, or
   **Start Display Process**, **Restart Display Process** and **Stop Display Process** on a display process's tab.
+
+A compilation server's tab, with the toolbar (1), the command line the server was started with (2) and the status view (3):
+
+![The Haxe Compilation Server tool window with a server tab, its toolbar, command line and status view](images/cropped/compilation-server-window.png)
 
 The request statistics count the requests the editor features sent to the process: how many there were and how many
 failed, how long the last one and the average one took, and how many are still waiting for an answer. The handshake

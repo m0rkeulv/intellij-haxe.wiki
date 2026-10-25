@@ -171,6 +171,10 @@ Open it in one of these ways:
 The explorer works through the haxelib of the first module that has a Haxe SDK. Without one, it shows
 **No Haxe SDK configured - the explorer browses through the SDK's haxelib**.
 
+The explorer, with the search field (1), the filter strip (2), the library tree (3) and the details tabs (4):
+
+![The Haxelib Explorer with a search field, filter buttons, the library tree and the details of a library](images/cropped/haxelib-explorer.png)
+
 ### Finding libraries
 
 The left side holds a search field and the library tree. Installed libraries come first. Each library shows its
@@ -245,6 +249,10 @@ Each box lists its compiler defines: the ones a file declares, a library's versi
 defines of its `extraParams.hxml`, and for an include file the defines the build takes from it. The **Defines** toggle in
 the diagram's toolbar shows or hides them. A library the last library sync did not resolve has a warning icon, and its
 tooltip says so.
+
+The diagram of an OpenFL project, with the libraries' `extraParams.hxml` and include files:
+
+![A project diagram from project.xml to openfl and lime, with their extraParams.hxml and include.xml files](images/cropped/project-diagram.png)
 
 To open the file behind a box, select it and press F4 (**Jump to Source**): a build or include file opens itself, a
 library its `haxelib.json`, or its folder in the **Project** view when it has none.

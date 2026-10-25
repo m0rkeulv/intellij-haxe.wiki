@@ -8,6 +8,13 @@ This page covers what is special about JavaScript. For the workflow all debugger
 
 The IDE does not control the browser directly. It uses the open-source debug adapters that VS Code also uses. An
 adapter runs on Node.js, starts the browser and passes breakpoints, steps and values between the browser and the IDE.
+
+```mermaid
+flowchart LR
+    ide["IntelliJ IDEA"] <-->|"Debug Adapter Protocol"| adapter["Debug adapter<br/>on Node.js"]
+    adapter <--> target["Browser, or your<br/>Node.js program"]
+```
+
 The adapters speak the Debug Adapter Protocol (DAP). Which adapter you need depends on the browser:
 
 | Browser | Debug adapter, as the run configuration names it | Project |
@@ -97,6 +104,10 @@ Until the adapter is downloaded, the configuration shows the error
 **Debug**. If you start **Debug** anyway, the IDE opens the configuration, and you can click **Download** there.
 **Run** and **Profile** start without the adapter. If the download fails, the line shows **Adapter download failed:**
 and the reason, and the **Download** link comes back.
+
+The adapter line with its **Download** link, and the error shown until the adapter is downloaded:
+
+![A Haxe Web Browser configuration with the Download link for the js-debug adapter and the not downloaded error](images/cropped/js-debug-adapter-download.png)
 
 Node.js programs and JavaScript unit tests need the js-debug adapter too. The **Node.js Application** configuration
 has the same **Download** link; a **Haxe Web Browser** configuration with a Chromium-family browser selected works as
