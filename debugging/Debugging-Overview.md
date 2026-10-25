@@ -167,6 +167,10 @@ The debuggers support the IDE's stepping actions: **Step Over**, **Step Into**, 
 - **Jump to Source** on a variable opens its declaration. A value that names a class or function shows a
   **... Navigate** link that opens it.
 
+![The Variables view with an expanded event object, value types in braces and Navigate links](images/cropped/debugger-variables-navigate.png)
+
+<sub>An expanded object in **Variables**; values that name a class have a **... Navigate** link</sub>
+
 > [!WARNING]
 > With HashLink and HXCPP (IntelliJ), an expression you evaluate can call functions of your program and create
 > objects. That code really runs, and anything it changes stays changed when you resume. A watch runs again at every

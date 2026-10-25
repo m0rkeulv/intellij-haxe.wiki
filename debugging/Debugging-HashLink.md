@@ -84,6 +84,11 @@ The configuration has no field for program arguments.
   [Exception breakpoints](Debugging-Overview#exception-breakpoints).
 - **Program output** appears in the console. **Stop** ends the program.
 
+![The Debug tool window of a HashLink session with the thread selector, the frames, the Statics group and the Registers tab](images/cropped/hashlink-debug-window.png)
+
+<sub>A HashLink session: the thread selector (1), the frames of the selected thread (2), the **Statics** group (3) and
+the **Registers** tab (4)</sub>
+
 Graphical programs, such as games built with Heaps or SDL, open their window as usual while you debug them.
 
 ## Limitations
