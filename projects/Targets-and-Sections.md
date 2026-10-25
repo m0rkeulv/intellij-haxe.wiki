@@ -43,11 +43,22 @@ second column is the word passed to the `lime` or `openfl` tool:
 | WebAssembly | `webassembly` |
 | Raspberry Pi | `rpi` |
 
-NME offers **Desktop (C++)** (`cpp`), **Cppia** (`cppia`), **Windows**, **Windows Arm64** (`arm64`), **WinRT / UWP**
-(`winrt`), **Mac OS**, **Linux**, **Raspberry Pi**, **Neko**, **Flash**, **HTML5 (jsprime)** (`html5`), the Android
-variants **Android**, **Android (library view)** and **Android (simulator)**, the iOS variants **iOS**,
-**iOS (device debugging)**, **iOS (simulator)** and **iOS (library view)**, **watchOS**, **watchOS (simulator)** and
-**RG350 console**.
+NME offers these targets; the second column is the word passed to the `nme` tool:
+
+| Target | Tool target |
+|---|---|
+| Desktop (C++) | `cpp` |
+| Cppia | `cppia` |
+| Windows, Windows Arm64, WinRT / UWP | `windows`, `arm64`, `winrt` |
+| Mac OS, Linux | `mac`, `linux` |
+| HTML5 (jsprime) | `html5` |
+| Neko | `neko` |
+| Flash | `flash` |
+| Android, Android (library view), Android (simulator) | `android`, `androidview`, `androidsim` |
+| iOS, iOS (device debugging), iOS (simulator), iOS (library view) | `ios`, `iphone`, `iphonesim`, `iosview` |
+| watchOS, watchOS (simulator) | `watchos`, `watchsimulator` |
+| Raspberry Pi | `rpi` |
+| RG350 console | `rg350` |
 
 Not every target can be built on every host system; iOS, for example, needs macOS. See the Lime documentation on the
 [basic commands and targets](https://lime.openfl.org/docs/command-line-tools/basic-commands/).

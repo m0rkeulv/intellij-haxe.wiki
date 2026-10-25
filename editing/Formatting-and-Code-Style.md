@@ -225,21 +225,19 @@ instance or from one visibility to another.
 
 ### Wrap Rules
 
-These limits mirror haxe-formatter's wrap rules (`wrapping.opBoolChain`, `opAddSubChain`, `multiVar`, `arrayWrap`,
-`mapWrap` and `objectLiteral`). The sections are **Boolean Operator Chains**, **Additive Operator Chains**, **Multiple
-Variables in One 'var'**, **Array Literals**, **Map Literals** and **Object Literals**. Each field is a length in
-columns or a count of items, for example **One item per line from this many items:**.
+These limits mirror haxe-formatter's wrap rules, one section per rule (see the table below). Each field is a length
+in columns or a count of items, for example **One item per line from this many items:**.
 
 A value of 0 turns that rule off. In the scheme, all of them are 0 by default, so the standard wrapping options decide
 alone. Under an `hxformat.json`, and after an import, they start at haxe-formatter's values:
 
-| Section | haxe-formatter's values |
-|---|---|
-| **Boolean Operator Chains** | Split when the line reaches 140; one operand per line when an operand reaches 40; one operand per line from 4 operands unless they total at most 120. |
-| **Additive Operator Chains** | The same with 160, 60, 4 and 120. |
-| **Multiple Variables in One 'var'** | One per line when the line reaches 80, unless a declarator is at most 15. |
-| **Array Literals** and **Map Literals** | One line when the items total at most 80; fill after a leading break with at least 10 items of one length up to 30, or of at most 10 each; one item per line when an item reaches 30 or from 4 items. |
-| **Object Literals** | One line up to 3 fields if it fits; one field per line when a field reaches 30, the fields total 60 or from 4 fields. |
+| Section | haxe-formatter rule | haxe-formatter's values |
+|---|---|---|
+| **Boolean Operator Chains** | `wrapping.opBoolChain` | Split when the line reaches 140; one operand per line when an operand reaches 40; one operand per line from 4 operands unless they total at most 120. |
+| **Additive Operator Chains** | `wrapping.opAddSubChain` | The same with 160, 60, 4 and 120. |
+| **Multiple Variables in One 'var'** | `wrapping.multiVar` | One per line when the line reaches 80, unless a declarator is at most 15. |
+| **Array Literals** and **Map Literals** | `wrapping.arrayWrap`, `wrapping.mapWrap` | One line when the items total at most 80; fill after a leading break with at least 10 items of one length up to 30, or of at most 10 each; one item per line when an item reaches 30 or from 4 items. |
+| **Object Literals** | `wrapping.objectLiteral` | One line up to 3 fields if it fits; one field per line when a field reaches 30, the fields total 60 or from 4 fields. |
 
 ### Imports
 

@@ -198,10 +198,19 @@ To copy the settings of an `hxformat.json` into a scheme instead, choose **Impor
 
 ### Colors
 
-**Settings | Editor | Color Scheme | Haxe** sets the colors of Haxe code. The entries are grouped under **Comments**,
-**String**, **Braces and Operators**, **Classes and Modules**, **Parameters**, **Conditional compilation** and
-**Xml/Markup literal**, plus **Unparseable data**, **Bad character**, **Metadata**, **Keyword**, **Number**,
-**Reification expressions**, **Local variable** and **Injected language**.
+**Settings | Editor | Color Scheme | Haxe** sets the colors of Haxe code. Most entries sit in groups; the rest stand on
+their own:
+
+| Groups | Single entries |
+|---|---|
+| **Comments** | **Unparseable data** |
+| **String** | **Bad character** |
+| **Braces and Operators** | **Metadata** |
+| **Classes and Modules** | **Keyword** |
+| **Parameters** | **Number** |
+| **Conditional compilation** | **Reification expressions** |
+| **Xml/Markup literal** | **Local variable** |
+| | **Injected language** |
 
 **Settings | Editor | Color Scheme | HXML** has the entries **Key**, **Value**, **Comment**, **Include** and
 **ClassName**. See [Editor Extras](Editor-Extras).
@@ -226,11 +235,19 @@ each one off or change its severity. See [Diagnostics and Inspections](Diagnosti
 
 ### Inlay hints
 
-**Settings | Editor | Inlay Hints | Types | Haxe** has these type hints, all on by default: **Enum extractor types**,
-**Local variable types**, **capture variable types**, **Field types**, **Return types**, **untyped parameters**,
-**for-loop types** and **Compiler types (beta)**. The last one shows hints only while **Type inlays** under
-**Use compiler for IDE features (beta)** is on (see [Haxe Compiler](#haxe-compiler)); the others then show
-nothing.
+**Settings | Editor | Inlay Hints | Types | Haxe** has these type hints, all on by default:
+
+- **Enum extractor types**
+- **Local variable types**
+- **capture variable types**
+- **Field types**
+- **Return types**
+- **untyped parameters**
+- **for-loop types**
+- **Compiler types (beta)**
+
+**Compiler types (beta)** shows hints only while **Type inlays** under **Use compiler for IDE features (beta)** is on
+(see [Haxe Compiler](#haxe-compiler)); the others then show nothing.
 
 **Settings | Editor | Inlay Hints | Parameter names | Haxe** has these options:
 

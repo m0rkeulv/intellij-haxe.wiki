@@ -19,7 +19,9 @@ SDK you pick becomes the project default.
 
 <sub>The Haxe and Haxe Template entries in the **New Project** dialog</sub>
 
-### The templates of Haxe Template
+### Available templates
+
+The **Haxe Template** entry offers these templates:
 
 | Template | Fields | Files it creates |
 |---|---|---|
@@ -29,12 +31,75 @@ SDK you pick becomes the project default.
 | **NME** | the same as Lime | `project.nmml` and `src/Main.hx` |
 | **Haxelib** | **Library name:**, **License:**, **Version:**, **Description:**, **URL:**, **Tags:**, **Contributors:** and **Release note:** | `haxelib.json`, a starter class in `src`, and `dev.hxml`, a build file for IDE support (completion and diagnostics) that compiles the library with `--interp` |
 
-The HXML template offers these targets: **HashLink (VM bytecode)**, **HashLink (HL/C sources)**, **JavaScript**,
-**Neko**, **C++ (hxcpp)**, **JVM (.jar)**, **Java (generated sources)**, **C# (generated sources)**, **PHP**,
-**Python**, **Lua**, **Flash** and **Eval (interpreter)**. The **Output:** field follows the target you pick until
-you edit it; **Eval (interpreter)** writes no output, so it has no **Output:** field. For Lime, OpenFL and NME, the
-**Target:** list comes from **Settings | Languages & Frameworks | Haxe | Frameworks**; see
+<details>
+<summary>The targets the HXML template offers</summary>
+
+- **HashLink (VM bytecode)**
+- **HashLink (HL/C sources)**
+- **JavaScript**
+- **Neko**
+- **C++ (hxcpp)**
+- **JVM (.jar)**
+- **Java (generated sources)**
+- **C# (generated sources)**
+- **PHP**
+- **Python**
+- **Lua**
+- **Flash**
+- **Eval (interpreter)**
+
+</details>
+
+The **Output:** field follows the target you pick until you edit it; **Eval (interpreter)** writes no output, so it
+has no **Output:** field. For Lime, OpenFL and NME, the **Target:** list comes from **Settings | Languages & Frameworks | Haxe | Frameworks**; see
 [Targets and Sections](Targets-and-Sections).
+
+<details>
+<summary>The targets the Lime and OpenFL templates offer by default</summary>
+
+- **HTML5**
+- **Windows**
+- **Mac OS**
+- **Linux**
+- **HashLink**
+- **Neko**
+- **Raspberry Pi**
+- **Flash**
+- **Adobe AIR**
+- **Android**
+- **iOS**
+- **tvOS**
+- **WebAssembly**
+- **Electron**
+
+</details>
+
+<details>
+<summary>The targets the NME template offers by default</summary>
+
+- **Desktop (C++)**
+- **Cppia**
+- **Android**
+- **Android (library view)**
+- **Android (simulator)**
+- **iOS**
+- **iOS (device debugging)**
+- **iOS (simulator)**
+- **iOS (library view)**
+- **watchOS**
+- **watchOS (simulator)**
+- **Flash**
+- **Windows**
+- **Windows Arm64**
+- **WinRT / UWP**
+- **Mac OS**
+- **Linux**
+- **Raspberry Pi**
+- **RG350 console**
+- **Neko**
+- **HTML5 (jsprime)**
+
+</details>
 
 Every template also has a **Haxelib repository:** field:
 
