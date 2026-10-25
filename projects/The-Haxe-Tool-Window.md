@@ -44,15 +44,11 @@ my-app
 
 Many rows have a tooltip that explains them; hover over a row to see it.
 
-![The Haxe tool window with the Compilation, IDE environment and Build files groups of an OpenFL project](images/cropped/tool-window.png)
-
-<sub>The tree of an OpenFL project with the HTML5 target selected</sub>
-
 ## Project and module rows
 
-- **The project row** is the root. When the project directory is itself a module (the usual case when you open a
-  folder), that module has no row of its own: its groups appear directly under the project row. Build files that sit
-  in the project directory but belong to no module also appear there.
+- **The project row** is the top of the tree. In most projects the project folder is also a module: the one
+  IntelliJ IDEA creates when you open a folder. That module gets no row of its own; its groups sit directly under the
+  project row instead. Build files in the project folder that no module owns are shown there too.
 - **A module row** appears for every other module, sorted by name.
 
 Each module row, and the project row in the cases above, holds these groups, in this order:

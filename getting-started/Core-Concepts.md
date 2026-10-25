@@ -8,8 +8,8 @@ the few settings a build file cannot express.
 
 ## Modules
 
-A project consists of one or more modules, as everywhere in IntelliJ IDEA. A Haxe module is a plain IntelliJ IDEA
-module that contains Haxe code and build files; it needs no special module type.
+Like any IntelliJ IDEA project, a Haxe project consists of one or more modules. A Haxe module is an ordinary module
+that contains Haxe code and build files; it needs no special module type.
 
 The **Haxe** tool window shows the project as the top node, with one node per module below it:
 
@@ -21,9 +21,12 @@ The **Haxe** tool window shows the project as the top node, with one node per mo
 The project node and each module node have the same groups: **Compilation**, **IDE environment** and
 **Build files**, plus **Tools** when the module has any. See [The Haxe Tool Window](The-Haxe-Tool-Window).
 
-![The Haxe tool window with the Compilation, IDE environment and Build files groups of an OpenFL project](images/cropped/tool-window.png)
+<p>
+<img src="images/cropped/tool-window-hxml.png" alt="The Haxe tool window of an hxml project with its build.hxml build file" width="49%">
+<img src="images/cropped/tool-window-openfl.png" alt="The Haxe tool window of an OpenFL project with its project.xml build file, a Tests group and three tools" width="49%">
+</p>
 
-<sub>The Haxe tool window for an OpenFL project</sub>
+<sub>The Haxe tool window for an hxml project (left) and an OpenFL project (right)</sub>
 
 ## Build files
 
@@ -50,13 +53,30 @@ closely; among equally close build files, the one whose `-main` class is this fi
 status bar shows the choice, and you can pick another build file for a file there. See
 [Resolve Context](Resolve-Context).
 
+![The Context widget in the status bar showing project.xml with the HashLink target](images/cropped/context-widget.png)
+
+<sub>The **Context:** widget in the status bar</sub>
+
 ## The active build file
 
 One build file in the project is the **active build file**. The tool window shows it in bold, marked **(Active)**.
-It decides for the files that several build files reach equally: sources that two hxml files with the same
-`-cp src` compile, a library that several builds use, and the standard library. To change it, right-click another
-build file and choose **Set as Active Build File**. When a project has exactly one build file, it becomes active on
-its own.
+
+Most files belong to one build file, and that build decides how they are analyzed (see
+[The resolve context](#the-resolve-context)). The active build file decides when several build files reach a file
+equally, which is common:
+
+- **A program and its tests.** `build.hxml` (`-cp src -main Main`) and `test.hxml` (`-cp src -cp test`) both compile
+  `src`, so a shared class such as `src/Util.hx` belongs to both equally and the active build file decides. Files in
+  `test` belong to `test.hxml` alone, and `src/Main.hx` goes to `build.hxml`, whose `-main` it is.
+- **One code base, several targets.** `build-js.hxml` and `build-hl.hxml` with the same `-cp src` compile the same
+  files for different targets. The active build file decides whether a shared file's `#if js` or `#if hl` branches
+  are active. Two Lime or OpenFL project files that share a source folder, such as one per platform, work the same
+  way.
+- **Libraries and the standard library**, which every build that uses them reaches.
+
+To change it, right-click another build file and choose **Set as Active Build File**. When a project has exactly one
+build file, it becomes active on its own. To analyze a single file under another build file, pick it in the
+**Context:** widget instead.
 
 Each module gets the libraries of all its build files, so that every file finds the libraries of its own build. They
 appear under **External Libraries** in the **Project** view. See [Libraries and Haxelib](Libraries-and-Haxelib) and
