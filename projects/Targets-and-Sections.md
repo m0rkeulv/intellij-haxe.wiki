@@ -21,9 +21,9 @@ the project, so it is not shared through version control. A file you never chose
 **HTML5** for Lime and OpenFL files, **Desktop (C++)** for NME files. HXP project files use the Lime list. A plain HXP
 script has no target.
 
-Two project files of one module, each with its own target:
-
 ![Two build files in the Haxe tool window, one with the Windows target, one with HTML5](images/cropped/targets-two-build-files.png)
+
+<sub>Two project files of one module, each with its own target</sub>
 
 ### Built-in targets
 

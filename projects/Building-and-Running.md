@@ -92,9 +92,9 @@ To use it:
   only one profiler fits). This needs IntelliJ IDEA Ultimate and is offered for HashLink, C++, JavaScript in the
   browser and AIR output; Node.js programs cannot be profiled yet. See [Profiling Overview](Profiling-Overview).
 
-The context menu of a **Build & run** row for a browser build:
-
 ![The context menu of a Build & run row with Run, Debug and Profile with 'JavaScript Profiler'](images/cropped/build-and-run-menu.png)
+
+<sub>The context menu of a **Build & run** row for a browser build</sub>
 
 The first launch creates a run configuration named after the file and the kind, for example
 `build.hxml (HashLink)`. It has a [**Run Haxe action**](#the-run-haxe-action-before-launch-step) step that runs the

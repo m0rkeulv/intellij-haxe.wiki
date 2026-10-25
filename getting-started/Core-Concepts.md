@@ -21,9 +21,9 @@ The **Haxe** tool window shows the project as the top node, with one node per mo
 The project node and each module node have the same groups: **Compilation**, **IDE environment** and
 **Build files**, plus **Tools** when the module has any. See [The Haxe Tool Window](The-Haxe-Tool-Window).
 
-The tool window for an OpenFL project:
-
 ![The Haxe tool window with the Compilation, IDE environment and Build files groups of an OpenFL project](images/cropped/tool-window.png)
+
+<sub>The Haxe tool window for an OpenFL project</sub>
 
 ## Build files
 

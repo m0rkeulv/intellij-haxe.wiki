@@ -9,9 +9,9 @@ In the **Haxe** tool window, a module (or the project node) gets a **Tools** gro
 It lists the detected tools first, then your own. Each row shows the tool's name and, in gray, the configuration file
 it was detected from, or the command of a tool you added.
 
-A module with three detected tools:
-
 ![The Tools group in the Haxe tool window with checkstyle and formatter rows](images/cropped/tool-window-tests-and-tools.png)
+
+<sub>A module with three detected tools</sub>
 
 To run a tool, double-click it, or select it and press **Enter**, or right-click it and choose **Run**. The output
 appears in a console tab of the **Run** tool window, named after the tool; click **Stop** there to end it. As with

@@ -279,8 +279,9 @@ When a Haxe file belongs to a module without a usable Haxe SDK, a banner appears
 
 - **No Haxe SDK is configured for this module - pick one here or in the Haxe tool window under Environment**. Click
   **Setup SDK** in the banner to pick or add an SDK for the module.
-- **Haxe SDK has no valid root. Set up or change SDK.** when none of the SDK's folders contains the Haxe standard
-  library. With the `HAXE_STD_PATH` environment variable set, the banner names it instead:
-  **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains the standard library**.
+- **Haxe SDK has no valid root. Set up or change SDK.** None of the SDK's folders contains the Haxe standard
+  library. When the `HAXE_STD_PATH` environment variable is set, the banner reads
+  **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains the standard library** instead, with the
+  variable's value in the brackets.
 
 See [Installation](Installation) for registering a Haxe SDK.

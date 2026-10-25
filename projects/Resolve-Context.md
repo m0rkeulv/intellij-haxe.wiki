@@ -77,9 +77,9 @@ Hover over the widget to see why the build file was chosen:
 When several build files contain a file, click the widget. The **Resolve Context** popup lists every build file that
 contains the file, the current one checked, each with its selected target or section.
 
-The widget and its popup for a file that two project files contain:
-
 ![The Context widget in the status bar and the Resolve Context popup listing two build files](images/cropped/resolve-context-widget.png)
+
+<sub>The Context widget and its popup for a file that two project files contain</sub>
 
 - **Pick a build file** to pin the file to it. The widget shows a pin icon. The file is read again at once, so `#if`
   branches and compiler diagnostics follow the new build.

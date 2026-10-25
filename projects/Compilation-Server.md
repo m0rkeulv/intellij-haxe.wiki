@@ -241,9 +241,10 @@ The **Haxe Compilation Server** tool window shows one tab for each server, named
 - a toolbar with **Start Compilation Server**, **Restart Compilation Server** and **Stop Compilation Server**, or
   **Start Display Process**, **Restart Display Process** and **Stop Display Process** on a display process's tab.
 
-A compilation server's tab, with the toolbar (1), the command line the server was started with (2) and the status view (3):
-
 ![The Haxe Compilation Server tool window with a server tab, its toolbar, command line and status view](images/cropped/compilation-server-window.png)
+
+<sub>A compilation server's tab, with the toolbar (1), the command line the server was started with (2) and the status
+view (3)</sub>
 
 The request statistics count the requests the editor features sent to the process: how many there were and how many
 failed, how long the last one and the average one took, and how many are still waiting for an answer. The handshake

@@ -26,9 +26,9 @@ on the GitHub releases page.
 3. Search for `Haxe` and click **Install** next to **Haxe Toolkit Support**.
 4. Restart the IDE if it asks you to.
 
-Once installed, the plugin is listed on the **Installed** tab:
-
 ![The Plugins settings page with Haxe Toolkit Support installed](images/cropped/plugin-installed.png)
+
+<sub>The installed plugin on the **Installed** tab</sub>
 
 The plugin's Marketplace page is <https://plugins.jetbrains.com/plugin/6873>.
 
@@ -130,7 +130,8 @@ folder to keep libraries in, the repository. Set it up once, in a terminal, befo
    haxelib config
    ```
 
-   This prints the current repository folder.
+   This prints the current repository folder. On Windows, haxelib uses the `lib` folder of the Haxe installation
+   by default: `C:\HaxeToolkit\haxe\lib` when you installed Haxe with the installer into its default folder.
 2. If no repository is set, or you want a different one, run `haxelib setup` with a folder you can write to. The
    [Linux download page](https://haxe.org/download/linux/) suggests a folder in your home directory:
 
@@ -182,13 +183,17 @@ The plugin suggests a folder by itself when the `HAXEPATH` or `HAXE_STD_PATH` en
 `haxe` is on your `PATH`. When `HAXE_STD_PATH` lists several folders, the suggestion comes from the first.
 
 > [!TIP]
-> If the editor shows **Haxe SDK has no valid root. Set up or change SDK.**, the module's SDK contains no Haxe
-> standard library. First check that the module uses a Haxe SDK (see
-> [Choose the SDK a project uses](#choose-the-sdk-a-project-uses)). If it does, remove the SDK and add it again,
-> selecting the folder that contains the compiler. If your installation keeps the standard library elsewhere, set the
-> `HAXE_STD_PATH` environment variable to that folder, restart the IDE, and then add the SDK. With `HAXE_STD_PATH`
-> set, the banner names the variable instead: **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains
-> the standard library**. Correct or unset the variable, restart the IDE, and add the SDK again.
+> When a module's SDK contains no Haxe standard library, a banner at the top of the editor says so. What it says
+> depends on whether the `HAXE_STD_PATH` environment variable is set:
+>
+> - Without `HAXE_STD_PATH`, it reads **Haxe SDK has no valid root. Set up or change SDK.** First check that the
+>   module uses a Haxe SDK (see [Choose the SDK a project uses](#choose-the-sdk-a-project-uses)). If it does, remove
+>   the SDK and add it again, selecting the folder that contains the compiler. If your installation keeps the
+>   standard library somewhere else, set `HAXE_STD_PATH` to that folder, restart the IDE and add the SDK again.
+> - With `HAXE_STD_PATH` set, it reads **Haxe SDK has no valid root: no folder in HAXE_STD_PATH (...) contains the
+>   standard library**, with the variable's value in the brackets. The plugin then looks for the standard library
+>   only in those folders, as the compiler does. Correct the variable or remove it, restart the IDE and add the SDK
+>   again.
 
 ### Add the SDK
 
@@ -203,6 +208,11 @@ Use any of these:
   Haxe SDK is registered when you create a project and the plugin can suggest a folder (see above), it registers one
   named **Haxe toolkit**. The SDK you choose, or the one the plugin registers, becomes the project default under
   **Build Tools | Haxe**. See [Your First Project](Your-First-Project).
+
+![The SDKs page in Project Structure with a Haxe SDK's home path, haxelib and Neko, HashLink and AIR SDK runtimes](images/cropped/sdk-runtimes.png)
+
+<sub>The SDKs page with two Haxe SDKs and an AIR SDK registered (1), the selected SDK's Haxe folder and haxelib (2) and
+its runtimes (3); see [Tool and runtime paths](#tool-and-runtime-paths)</sub>
 
 ### Choose the SDK a project uses
 

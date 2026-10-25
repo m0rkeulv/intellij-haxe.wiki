@@ -105,9 +105,9 @@ Until the adapter is downloaded, the configuration shows the error
 **Run** and **Profile** start without the adapter. If the download fails, the line shows **Adapter download failed:**
 and the reason, and the **Download** link comes back.
 
-The adapter line with its **Download** link, and the error shown until the adapter is downloaded:
-
 ![A Haxe Web Browser configuration with the Download link for the js-debug adapter and the not downloaded error](images/cropped/js-debug-adapter-download.png)
+
+<sub>The adapter line with its **Download** link, and the error shown until the adapter is downloaded</sub>
 
 Node.js programs and JavaScript unit tests need the js-debug adapter too. The **Node.js Application** configuration
 has the same **Download** link; a **Haxe Web Browser** configuration with a Chromium-family browser selected works as

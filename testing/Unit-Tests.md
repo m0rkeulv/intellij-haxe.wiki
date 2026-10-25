@@ -105,9 +105,9 @@ tests in the Haxe interpreter, the quickest way to start. For other targets, see
 2. Expand the tests build file and its **Tests** group.
 3. Double-click **Run Unit Tests**. To debug, right-click it and choose **Debug Unit Tests**.
 
-The **Tests** group of a tests build file:
-
 ![A tests build file in the Haxe tool window, with Run Unit Tests in its Tests group](images/cropped/tool-window-tests-and-tools.png)
+
+<sub>The **Tests** group of a tests build file</sub>
 
 You can also right-click a module, or the project, and choose **Run Unit Tests** or **Debug Unit Tests**. This runs
 the module's first tests build file. If the module has no tests build file, **Run Unit Tests** is disabled.
@@ -119,9 +119,9 @@ class paths (`-cp` in an hxml file, `<source path>` in a Lime/OpenFL project fil
 **Run** or **Debug**, for example **Run 'CalculatorTest'**. A marker on a class runs that class; a marker on a method
 runs that single test.
 
-The markers of a test class and its test method:
-
 ![Run markers in the gutter beside a test class and its test method](images/cropped/unit-test-gutter.png)
+
+<sub>The run markers of a test class and its test method</sub>
 
 Gutter markers are available for utest, munit and tink_unittest, in hxml and Lime/OpenFL tests build files.
 
@@ -267,9 +267,9 @@ Neko and JVM tests cannot be debugged. For them, **Debug Unit Tests** and the gu
 Results appear in the **Run** tool window, or the **Debug** tool window when you debug. The tree starts with a node
 named after the target, for example "Target: HashLink", followed by your test classes and their tests.
 
-A passed run on HashLink:
-
 ![The test results tree with a Target: HashLink node above the test classes](images/cropped/unit-test-results.png)
+
+<sub>A passed test run on HashLink</sub>
 
 | Framework | When results appear | Good to know |
 |---|---|---|

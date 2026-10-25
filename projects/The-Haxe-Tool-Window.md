@@ -44,9 +44,9 @@ my-app
 
 Many rows have a tooltip that explains them; hover over a row to see it.
 
-In the IDE, the tree of an OpenFL project with the HTML5 target selected looks like this:
-
 ![The Haxe tool window with the Compilation, IDE environment and Build files groups of an OpenFL project](images/cropped/tool-window.png)
+
+<sub>The tree of an OpenFL project with the HTML5 target selected</sub>
 
 ## Project and module rows
 
