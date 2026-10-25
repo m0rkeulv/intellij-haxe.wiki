@@ -116,6 +116,10 @@ A library that is not installed is shown in red:
 - **(missing)**: no version of the library is installed.
 - **(version not installed)**: the library is installed, but not the version the build file pins.
 
+![A build file's Libraries group in the Haxe tool window with haxe-crypto shown in red as missing](images/cropped/missing-library.png)
+
+<sub>A missing library in the build file's **Libraries** group</sub>
+
 The build file marks the same libraries where they are declared, on the `-lib` line or the `<haxelib>` name:
 **Library '*name*' is not installed**, or **Version *version* of '*name*' is not installed**. Press Alt+Enter there and
 choose **Install '*name*' Using Haxelib** to install it. The marks appear once the plugin has asked haxelib, shortly
@@ -126,6 +130,10 @@ Haxelib**. To install every missing library of a build file:
 
 1. Right-click the build file's **Libraries** group (or any red library in it).
 2. Choose **Install All Missing Libraries**.
+
+![The context menu of a missing library with Install 'haxe-crypto' Using Haxelib and Install All Missing Libraries](images/cropped/missing-library-menu.png)
+
+<sub>The context menu of a missing library</sub>
 
 The installs run in the background. A notification reports what was installed or what failed, and after a successful
 install the library list is resolved again.

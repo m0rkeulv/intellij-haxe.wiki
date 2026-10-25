@@ -73,6 +73,10 @@ tooltip names the config file (**Formatting rules from** followed by the path). 
 - **Open hxformat.json** opens the config that applies to the current file.
 - **Disable hxformat.json overrides** turns the integration off. The IDE then uses the scheme's settings again.
 
+![The hxformat code style indicator in the status bar](images/cropped/hxformat-indicator.png)
+
+<sub>The **hxformat** indicator in the status bar</sub>
+
 ### Differences from the command-line formatter
 
 | hxformat.json feature | haxe-formatter | The IDE |

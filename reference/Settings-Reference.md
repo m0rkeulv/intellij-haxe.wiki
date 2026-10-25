@@ -33,6 +33,10 @@ below them; they have no options of their own.
 compilation server and the test options. In the **Haxe** tool window, **Haxe Settings | Build Tool Settings…** opens
 this page.
 
+![The Build Tools: Haxe settings page with the Haxe SDK, haxelib, runtime overrides, compilation server and test options](images/cropped/build-tools-haxe-settings.png)
+
+<sub>The **Build Tools | Haxe** page; the grayed paths show the values that apply while the fields are empty</sub>
+
 | Option | Default | What it does |
 |---|---|---|
 | **Haxe SDK** | **&lt;No SDK&gt;** | The Haxe SDK of the project. Every module uses it unless you pick another SDK for the module in the **Haxe** tool window. An SDK name shown in red is no longer registered in the IDE. |
@@ -79,6 +83,10 @@ page.
 > under [Build Tools: Haxe](#build-tools-haxe) and for the module, and a build file the compiler can read; plain HXP
 > build scripts do not work. See
 > [How the plugin finds the build arguments](Compilation-Server#how-the-plugin-finds-the-build-arguments).
+
+![The Haxe Compiler settings page with its language level, completion, connection and compiler feature options](images/cropped/haxe-compiler-settings.png)
+
+<sub>The **Haxe Compiler** page with every compiler-backed option turned on (not the defaults)</sub>
 
 | Option | Default | What it does |
 |---|---|---|
